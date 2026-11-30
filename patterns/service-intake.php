@@ -36,7 +36,7 @@
 <ul class="wp-block-list wsaud-list"><!-- wp:list-item --><li>Naam, e-mail en telefoonnummer</li><!-- /wp:list-item -->
 <!-- wp:list-item --><li>Uitgebreide probleembeschrijving</li><!-- /wp:list-item -->
 <!-- wp:list-item --><li>Type printer en serienummer (op de QR-code-sticker van het toestel)</li><!-- /wp:list-item -->
-<!-- wp:list-item --><li>Factuurnummer en aankoopdatum (enkel indien bij ons aangekocht)</li><!-- /wp:list-item -->
+<!-- wp:list-item --><li>Bestelnummer en aankoopdatum (enkel indien bij ons aangekocht)</li><!-- /wp:list-item -->
 <!-- wp:list-item --><li>Duidelijke foto's of video's van het probleem</li><!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --></div>
@@ -92,7 +92,7 @@
 	</div>
 	<div class="intake-form__row">
 		<div class="intake-field">
-			<label for="svc-invoice"><?php echo esc_html__( 'Factuurnummer (optioneel)', '3ducation' ); ?></label>
+			<label for="svc-invoice"><?php echo esc_html__( 'Bestelnummer (optioneel)', '3ducation' ); ?></label>
 			<input type="text" id="svc-invoice" name="invoice" placeholder="<?php echo esc_attr__( 'Enkel indien bij ons gekocht', '3ducation' ); ?>" />
 		</div>
 		<div class="intake-field">

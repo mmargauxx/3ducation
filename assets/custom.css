@@ -105,9 +105,14 @@ a:focus-visible {
 	width: 5px;
 	background: var(--cat-accent, var(--wp--preset--color--ink));
 }
-.cat-card:hover {
+.cat-card:hover,
+.cat-card:focus-within {
 	transform: translateY(-3px);
 	box-shadow: 0 24px 40px -24px rgba(20, 21, 26, 0.22);
+}
+.cat-card:has(.stretched:focus-visible) {
+	outline: 2px solid var(--cat-accent, var(--wp--preset--color--magenta));
+	outline-offset: 2px;
 }
 .cat-card--printers  { grid-column: span 2; --cat-accent: var(--wp--preset--color--amber); }
 .cat-card--workshops { grid-row: span 2; background: var(--wp--preset--color--ink); --cat-accent: var(--wp--preset--color--cyan); }
@@ -200,36 +205,6 @@ a:focus-visible {
 .audience-cta { margin-top: auto; padding-top: 1.5rem; }
 @media (max-width: 781px) {
 	.audience-split { grid-template-columns: 1fr; }
-}
-
-/* ------------------------------------------------------------------ *
- * Social-proof placeholder (homepage) — reserved slot for real photos
- * of teachers and smiling kids at the workshops. Striped fill + label
- * signal where imagery drops in, matching the About gallery language.
- * ------------------------------------------------------------------ */
-.social-proof-placeholder {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 240px;
-	padding: var(--wp--preset--spacing--45);
-	border: 1px solid var(--wp--preset--color--border);
-	border-radius: 18px;
-	background-color: var(--wp--preset--color--base);
-	background-image: repeating-linear-gradient(
-		-45deg,
-		var(--wp--preset--color--border) 0,
-		var(--wp--preset--color--border) 1px,
-		transparent 1px,
-		transparent 11px
-	);
-}
-.social-proof-placeholder__label {
-	margin: 0;
-	text-align: center;
-	text-transform: uppercase;
-	letter-spacing: 2px;
-	color: var(--wp--preset--color--muted);
 }
 
 /* ------------------------------------------------------------------ *
@@ -492,8 +467,8 @@ a:focus-visible {
 	right: 0.9rem;
 	display: grid;
 	place-items: center;
-	width: 2.25rem;
-	height: 2.25rem;
+	width: 2.75rem;
+	height: 2.75rem;
 	padding: 0;
 	border: 0;
 	border-radius: 8px;
@@ -589,7 +564,8 @@ a:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
 	.site-popup[open],
-	.site-popup[open]::backdrop { animation: none; }
+	.site-popup[open]::backdrop,
+	.site-popup-pill { animation: none; }
 }
 
 /* ------------------------------------------------------------------ *
@@ -757,7 +733,7 @@ a:focus-visible {
 }
 .cookie-consent__cat-text strong {
 	font-family: var(--wp--preset--font-family--display);
-	font-weight: 600;
+	font-weight: 700;
 	color: var(--wp--preset--color--ink);
 }
 .cookie-consent__cat-text em {
@@ -1043,7 +1019,7 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	flex: 0 0 auto;
 	transition: background-color 0.15s ease;
 }
-.cat-chip__name { font-weight: 600; }
+.cat-chip__name { font-weight: 700; }
 .cat-chip__count {
 	color: var(--wp--preset--color--muted);
 	font-weight: 500;
@@ -1132,9 +1108,14 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	height: 5px;
 	background: var(--pillar-accent, var(--wp--preset--color--ink));
 }
-.pillar:hover {
+.pillar:hover,
+.pillar:focus-within {
 	transform: translateY(-3px);
 	box-shadow: 0 24px 40px -24px rgba(20, 21, 26, 0.22);
+}
+.pillar:has(.stretched:focus-visible) {
+	outline: 2px solid var(--pillar-accent, var(--wp--preset--color--magenta));
+	outline-offset: 2px;
 }
 .pillar--webshop   { --pillar-accent: var(--wp--preset--color--magenta); }
 .pillar--workshops { --pillar-accent: var(--wp--preset--color--cyan); }
@@ -1597,9 +1578,14 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
 	width: 5px;
 	background: var(--wsaud-accent, var(--wp--preset--color--ink));
 }
-.wsaud-card:hover {
+.wsaud-card:hover,
+.wsaud-card:focus-within {
 	transform: translateY(-3px);
 	box-shadow: 0 24px 40px -24px rgba(20, 21, 26, 0.22);
+}
+.wsaud-card:has(.stretched:focus-visible) {
+	outline: 2px solid var(--wsaud-accent, var(--wp--preset--color--magenta));
+	outline-offset: 2px;
 }
 .wsaud-card--magenta { --wsaud-accent: var(--wp--preset--color--magenta); }
 .wsaud-card--cyan    { --wsaud-accent: var(--wp--preset--color--cyan); }
@@ -1726,6 +1712,7 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
 .intake-field textarea:focus {
 	outline: none;
 	border-color: var(--wp--preset--color--cyan);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp--preset--color--cyan) 35%, transparent);
 }
 .intake-form__submit {
 	margin-top: 0.5rem;
@@ -1863,19 +1850,11 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
  * portrait crop would gut. Same rounding and shadow, 3/2 proportions. */
 .hero-photo--wide img { aspect-ratio: 3 / 2; }
 
-/* Striped "Foto volgt" placeholder standing in for a hero photo (Service &
- * montage) — reuses .social-proof-placeholder but takes the same 4/5 panel
- * proportions as a real .hero-photo so the layout matches the other pillars. */
-.hero-photo-placeholder {
-	aspect-ratio: 4 / 5;
-	min-height: 0;
-}
 @media (max-width: 781px) {
 	.edu-grid { grid-template-columns: 1fr; }
 	/* Stacked under the text on mobile — relax to a landscape crop so it isn't
 	 * an over-tall column. */
-	.hero-photo img,
-	.hero-photo-placeholder { aspect-ratio: 3 / 2; }
+	.hero-photo img { aspect-ratio: 3 / 2; }
 }
 
 /* ------------------------------------------------------------------ *
@@ -1955,8 +1934,6 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
 		height: 46px; /* 4:5, matches the 160×200 cube mark */
 		background: url("images/logo-cube.png") left center / contain no-repeat;
 	}
-	/* Never let the Webshop button wrap or stack characters vertically. */
-	.site-header .wp-block-button__link { white-space: nowrap; }
 }
 
 /* ------------------------------------------------------------------ *
@@ -1998,6 +1975,53 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
 /* Belt-and-braces: the header Webshop button never wraps at any width. */
 .site-header .wp-block-button__link { white-space: nowrap; }
 
+/* Desktop Webshop CTA: compact ~40px height balances optically with the nav
+ * links and account/cart icons; mobile (<782px) keeps the 48px touch target. */
+@media (min-width: 782px) {
+	.site-header .wp-block-button__link {
+		min-height: 40px;
+		padding-block: 0.55em;
+	}
+}
+
+/* Pillar accent per nav item: 3D-printen = magenta, Workshops & Educatie = cyan,
+ * Service & Montage = amber; neutral pages (Over ons, Contact) fall back to ink. */
+.site-header .wp-block-navigation-item__content[href*="/oplossingen"] {
+	--nav-accent: var(--wp--preset--color--magenta);
+}
+.site-header .wp-block-navigation-item__content[href*="/workshops"] {
+	--nav-accent: var(--wp--preset--color--cyan);
+}
+.site-header .wp-block-navigation-item__content[href*="/service"] {
+	--nav-accent: var(--wp--preset--color--amber);
+}
+
+/* Desktop active nav state: keeps text in crisp ink (AA-legible for cyan/amber)
+ * with a 3px pillar-colored underline when inline navigation is visible (>=1200px). */
+@media (min-width: 1200px) {
+	.site-header .wp-block-navigation-item__content {
+		position: relative;
+		padding-block: 0.25rem;
+	}
+	.site-header .current-menu-item > a,
+	.site-header .current-menu-item > .wp-block-navigation-item__content,
+	.site-header .wp-block-navigation-item__content[aria-current="page"] {
+		color: var(--wp--preset--color--ink);
+	}
+	.site-header .current-menu-item > a::after,
+	.site-header .current-menu-item > .wp-block-navigation-item__content::after,
+	.site-header .wp-block-navigation-item__content[aria-current="page"]::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -2px;
+		height: 3px;
+		border-radius: 2px;
+		background: var(--nav-accent, var(--wp--preset--color--ink));
+	}
+}
+
 /* ------------------------------------------------------------------ *
  * Footer flush with preceding section
  * ------------------------------------------------------------------ */
@@ -2027,6 +2051,20 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
 .site-footer p a:hover {
 	color: var(--wp--preset--color--magenta);
 	text-decoration: underline;
+}
+.footer-logo {
+	display: flex;
+	justify-content: center;
+}
+.footer-logo a {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 8px;
+}
+.footer-logo img {
+	display: block;
+	width: 160px;
+	height: auto;
 }
 /* A phone number must never break across digits. */
 .site-footer a[href^="tel:"] { white-space: nowrap; }
@@ -2119,8 +2157,11 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	font-size: var(--wp--preset--font-size--small);
 }
 .shop-search .wc-block-product-search__field:focus {
+	position: relative;
+	z-index: 1;
 	outline: none;
 	border-color: var(--wp--preset--color--magenta);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp--preset--color--magenta) 25%, transparent);
 }
 .shop-search .wc-block-product-search__button {
 	display: flex;
@@ -2371,10 +2412,10 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
  *   – needs options     (.add_to_cart_button, no ajax) → cyan; the product
  *     links to its page to pick a variation or fill PPOM options, whether it's
  *     a variable product or a simple one with options ("Selecteer opties").
- *   – read more          (no .add_to_cart_button) → grey OUTLINE ("Lees meer").
- *     A secondary button (transparent fill, muted-grey border + text) that
- *     fills grey on hover — quieter than the magenta/cyan buy actions, but
- *     still clearly a live button rather than a dead greyed-out one. */
+ *   – read more          (no .add_to_cart_button) → secondary OUTLINE ("Lees meer").
+ *     Transparent fill with ink-soft border + text (meets WCAG AA contrast where
+ *     muted fell short at ~3:1), filling solid on hover — quieter than the
+ *     magenta/cyan buy actions, yet clearly interactive. */
 .shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart) {
 	background-color: var(--wp--preset--color--cyan);
 	border-color: var(--wp--preset--color--cyan);
@@ -2385,12 +2426,12 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	/* Inset ring rather than a real border, so this outline button keeps the
 	 * exact same box size as the solid magenta/cyan buttons beside it (a real
 	 * 1.5px border would make "Lees meer" taller/wider than its neighbours). */
-	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--muted);
-	color: var(--wp--preset--color--muted);
+	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink-soft);
+	color: var(--wp--preset--color--ink-soft);
 }
 .shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):hover,
 .shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):focus-visible {
-	background-color: var(--wp--preset--color--muted);
+	background-color: var(--wp--preset--color--ink-soft);
 	box-shadow: none;
 	color: var(--wp--preset--color--surface);
 }
@@ -2776,6 +2817,7 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 .shop-sorting select:focus {
 	outline: none;
 	border-color: var(--wp--preset--color--cyan);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp--preset--color--cyan) 25%, transparent);
 }
 /* Actions cluster: an inline product search sitting to the LEFT of the sort
  * dropdown, both pushed to the right of the toolbar. */
@@ -2819,8 +2861,11 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 }
 .shop-toolbar-search .wc-block-product-search__fields { height: 2.75rem; }
 .shop-toolbar-search .wc-block-product-search__field:focus {
+	position: relative;
+	z-index: 1;
 	outline: none;
 	border-color: var(--wp--preset--color--cyan);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--wp--preset--color--cyan) 25%, transparent);
 }
 .shop-toolbar-search .wc-block-product-search__button {
 	display: flex;
@@ -3162,17 +3207,20 @@ object {
 	padding-block: 0.6rem;
 	font-family: var(--wp--preset--font-family--display);
 	font-size: 1.5rem;
-	font-weight: 600;
+	font-weight: 700;
 	line-height: 1.2;
 }
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:hover,
-.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:focus-visible,
-.wp-block-navigation__responsive-container.is-menu-open .current-menu-item > .wp-block-navigation-item__content {
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:focus-visible {
 	color: var(--wp--preset--color--magenta);
 }
+.wp-block-navigation__responsive-container.is-menu-open .current-menu-item > .wp-block-navigation-item__content {
+	color: var(--wp--preset--color--ink);
+	box-shadow: inset 4px 0 0 var(--nav-accent, var(--wp--preset--color--ink));
+	padding-left: 0.75rem;
+}
 
-/* Header-iconen (account, winkelwagen) en het sluitkruis van de pop-up:
- * volle 44 × 44. */
+/* Header-iconen (account, winkelwagen): volle 44 × 44. */
 @media (max-width: 1199px) {
 	.site-header .wc-block-customer-account__link,
 	.site-header .wc-block-mini-cart__button {
@@ -3183,10 +3231,6 @@ object {
 		min-width: 44px;
 		min-height: 44px;
 	}
-}
-.site-popup__close {
-	width: 2.75rem;
-	height: 2.75rem;
 }
 
 @media (max-width: 781px) {
@@ -3240,19 +3284,6 @@ object {
 	.wc-block-components-product-name {
 		font-size: 1rem !important;
 	}
-}
-
-/* Productraster: "Lees verder" in muted (#8a8d99) haalde maar ~3:1 contrast;
- * ink-soft is leesbaar en blijft duidelijk secundair naast magenta/cyaan. */
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button) {
-	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink-soft);
-	color: var(--wp--preset--color--ink-soft);
-}
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):hover,
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):focus-visible {
-	background-color: var(--wp--preset--color--ink-soft);
-}
-@media (max-width: 781px) {
 	.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button {
 		font-size: 0.9rem;
 	}
@@ -3302,7 +3333,7 @@ object {
 	color: var(--wp--preset--color--ink) !important;
 	font-family: var(--wp--preset--font-family--display);
 	font-size: 1rem;
-	font-weight: 600;
+	font-weight: 500;
 }
 .pwgc-apply-gift-card-button.wc-block-components-button:hover,
 .pwgc-apply-gift-card-button.wc-block-components-button:focus-visible {

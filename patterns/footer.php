@@ -79,11 +79,13 @@ $threeducation_cookies = threeducation_cookies_settings();
 <div style="height:var(--wp--preset--spacing--50)" aria-hidden="true" class="wp-block-spacer"></div>
 <!-- /wp:spacer -->
 
-<!-- wp:group {"layout":{"type":"flex","justifyContent":"center","flexWrap":"nowrap"}} -->
-<div class="wp-block-group"><!-- wp:group {"className":"footer-logo","backgroundColor":"base","style":{"spacing":{"padding":{"top":"0.6rem","bottom":"0.6rem","left":"1.1rem","right":"1.1rem"}},"border":{"radius":"12px"}},"layout":{"type":"constrained"}} -->
-<div class="wp-block-group footer-logo has-base-background-color has-background" style="border-radius:12px;padding-top:0.6rem;padding-right:1.1rem;padding-bottom:0.6rem;padding-left:1.1rem"><!-- wp:site-logo {"width":150} /--></div>
-<!-- /wp:group --></div>
-<!-- /wp:group -->
+<!-- wp:html -->
+<div class="footer-logo">
+	<a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr__( '3DUCATION — naar de startpagina', '3ducation' ); ?>">
+		<img src="<?php echo esc_url( threeducation_asset_url( 'images/logo-light.png' ) ); ?>" alt="3DUCATION" width="160" height="53" loading="lazy" decoding="async">
+	</a>
+</div>
+<!-- /wp:html -->
 
 <!-- wp:spacer {"height":"var:preset|spacing|40"} -->
 <div style="height:var(--wp--preset--spacing--40)" aria-hidden="true" class="wp-block-spacer"></div>

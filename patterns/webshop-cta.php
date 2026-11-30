@@ -20,8 +20,8 @@
 <!-- /wp:spacer -->
 
 <!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
-<div class="wp-block-buttons"><!-- wp:button {"backgroundColor":"ink","textColor":"surface","style":{"typography":{"fontSize":"1.15rem"},"spacing":{"padding":{"top":"1em","bottom":"1em","left":"2.4em","right":"2.4em"}}}} -->
-<div class="wp-block-button has-custom-font-size" style="font-size:1.15rem"><a class="wp-block-button__link has-surface-color has-ink-background-color has-text-color has-background wp-element-button" style="padding-top:1em;padding-right:2.4em;padding-bottom:1em;padding-left:2.4em" href="/shop">Bekijk de webshop</a></div>
+<div class="wp-block-buttons"><!-- wp:button {"style":{"typography":{"fontSize":"1.15rem"},"spacing":{"padding":{"top":"1em","bottom":"1em","left":"2.4em","right":"2.4em"}}}} -->
+<div class="wp-block-button has-custom-font-size" style="font-size:1.15rem"><a class="wp-block-button__link wp-element-button" style="padding-top:1em;padding-right:2.4em;padding-bottom:1em;padding-left:2.4em" href="/shop">Bekijk de webshop</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group -->

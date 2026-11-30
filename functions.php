@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.55' );
+	define( 'THREEDUCATION_VERSION', '0.18.56' );
 }
 
 /**
@@ -1037,6 +1037,57 @@ function threeducation_add_to_cart_text( $text, $product ) {
 		: __( 'Selecteer opties', '3ducation' );
 }
 add_filter( 'woocommerce_product_add_to_cart_text', 'threeducation_add_to_cart_text', 9999, 2 );
+
+/**
+ * Mark custom relative navigation links (e.g. /oplossingen, /workshops) with
+ * .current-menu-item and aria-current="page" on the matching route.
+ *
+ * WordPress' core/navigation-link block only marks post-linked items or exact
+ * full-URL matches as current, leaving relative custom links in parts/header.html
+ * without an active state on both desktop and the mobile drawer.
+ */
+function threeducation_mark_active_nav_link( $content, $block ) {
+	if ( empty( $block['attrs']['url'] ) || false !== strpos( $content, 'current-menu-item' ) ) {
+		return $content;
+	}
+
+	$link_host = wp_parse_url( $block['attrs']['url'], PHP_URL_HOST );
+	$home_host = wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+	if ( $link_host && $home_host && strtolower( $link_host ) !== strtolower( $home_host ) ) {
+		return $content;
+	}
+
+	$request_uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	$current_path = trim( (string) wp_parse_url( $request_uri, PHP_URL_PATH ), '/' );
+	$link_path    = trim( (string) wp_parse_url( $block['attrs']['url'], PHP_URL_PATH ), '/' );
+	$home_path    = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+
+	if ( '' !== $home_path ) {
+		if ( 0 === strpos( $current_path . '/', $home_path . '/' ) ) {
+			$current_path = trim( substr( $current_path, strlen( $home_path ) ), '/' );
+		}
+		if ( 0 === strpos( $link_path . '/', $home_path . '/' ) ) {
+			$link_path = trim( substr( $link_path, strlen( $home_path ) ), '/' );
+		}
+	}
+
+	$is_current = ( '' !== $link_path && $link_path === $current_path )
+		|| ( 'workshops' === $link_path && 'educatieve-pakketten' === $current_path );
+
+	if ( ! $is_current ) {
+		return $content;
+	}
+
+	$tags = new WP_HTML_Tag_Processor( $content );
+	if ( $tags->next_tag( 'li' ) ) {
+		$tags->add_class( 'current-menu-item' );
+	}
+	if ( $tags->next_tag( 'a' ) ) {
+		$tags->set_attribute( 'aria-current', 'page' );
+	}
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/navigation-link', 'threeducation_mark_active_nav_link', 10, 2 );
 
 /**
  * Shop search placeholder — the woocommerce/product-search block ships no

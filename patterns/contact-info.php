@@ -15,11 +15,11 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"style":{"spacing":{"margin":{"top":"0"}}}} -->
-<p style="margin-top:0"><strong>3DUCATION</strong><br>Vrasenestraat 40<br>9100 Nieuwkerken-Waas</p>
+<p style="margin-top:0"><strong>3DUCATION</strong><br>Vrasenestraat 40<br>9100 Nieuwkerken-Waas<br>BTW BE 1023 306 448</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"fontSize":"small","style":{"color":{"text":"var:preset|color|ink-soft"}}} -->
-<p class="has-text-color has-small-font-size" style="color:var(--wp--preset--color--ink-soft)">Showroom · winkel · herstellingen · workshops. Vrij parkeren voor de deur.</p>
+<p class="has-text-color has-small-font-size" style="color:var(--wp--preset--color--ink-soft)">Showroom · winkel · herstellingen · workshops. Parkeren voor de deur.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons {"fontSize":"small","style":{"spacing":{"margin":{"top":"var:preset|spacing|20"}}}} -->
@@ -39,7 +39,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"fontSize":"small","style":{"color":{"text":"var:preset|color|ink-soft"}}} -->
-<p class="has-text-color has-small-font-size" style="color:var(--wp--preset--color--ink-soft)">Telefonisch bereikbaar 10:00–19:00, niet op zon- en feestdagen.<br>BTW BE 1023 306 448</p>
+<p class="has-text-color has-small-font-size" style="color:var(--wp--preset--color--ink-soft)">Telefonisch bereikbaar 10:00–19:00, niet op zon- en feestdagen.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 
