@@ -39,7 +39,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"fontSize":"small","style":{"color":{"text":"var:preset|color|ink-soft"}}} -->
-<p class="has-text-color has-small-font-size" style="color:var(--wp--preset--color--ink-soft)">Telefonisch bereikbaar 10:00–19:00, niet op zon- en feestdagen.</p>
+<p class="has-text-color has-small-font-size" style="color:var(--wp--preset--color--ink-soft)">Telefonisch bereikbaar 10:00–18:00, niet op zon- en feestdagen.</p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 

@@ -32,13 +32,17 @@
 <div style="height:var(--wp--preset--spacing--30)" aria-hidden="true" class="wp-block-spacer"></div>
 <!-- /wp:spacer -->
 
-<!-- wp:buttons {"style":{"spacing":{"blockGap":"var:preset|spacing|30"}}} -->
-<div class="wp-block-buttons"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/shop">Bekijk de webshop</a></div>
+<!-- wp:buttons {"className":"home-hero__ctas","style":{"spacing":{"blockGap":"var:preset|spacing|30"}}} -->
+<div class="wp-block-buttons home-hero__ctas"><!-- wp:button {"className":"home-hero__cta home-hero__cta--magenta"} -->
+<div class="wp-block-button home-hero__cta home-hero__cta--magenta"><a class="wp-block-button__link wp-element-button" href="/oplossingen">3D-printen</a></div>
 <!-- /wp:button -->
 
-<!-- wp:button {"className":"is-style-outline is-style-outline--light"} -->
-<div class="wp-block-button is-style-outline is-style-outline--light"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( threeducation_product_cat_url( 'workshops', home_url( '/workshops/' ) ) ); ?>">Workshops</a></div>
+<!-- wp:button {"className":"home-hero__cta home-hero__cta--cyan"} -->
+<div class="wp-block-button home-hero__cta home-hero__cta--cyan"><a class="wp-block-button__link wp-element-button" href="/workshops">Workshops &amp; Educatie</a></div>
+<!-- /wp:button -->
+
+<!-- wp:button {"className":"home-hero__cta home-hero__cta--amber"} -->
+<div class="wp-block-button home-hero__cta home-hero__cta--amber"><a class="wp-block-button__link wp-element-button" href="/service">Service &amp; Montage</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:group --></div></div>

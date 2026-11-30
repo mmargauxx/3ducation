@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.56' );
+	define( 'THREEDUCATION_VERSION', '0.18.57' );
 }
 
 /**
@@ -4005,7 +4005,7 @@ function threeducation_footer_defaults() {
 		'adres'        => "Vrasenestraat 40\n9100 Nieuwkerken-Waas",
 		'telefoon'     => '+32 468 11 82 42',
 		'email'        => 'info@3ducation.be',
-		'merken'       => 'Verkooppunt van Creality · Bambulab · Polymaker · Winkle · Filalab',
+		'merken'       => 'Verkooppunt van Creality · Bambu Lab · Polymaker · Winkle · Aurapol',
 	);
 }
 
