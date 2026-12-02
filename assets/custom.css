@@ -1330,6 +1330,42 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	color: var(--wp--preset--color--muted);
 }
 
+/* Single product: WooCommerce's stock line (p.stock with .in-stock,
+ * .available-on-backorder or .out-of-stock) is a bare sentence by default and
+ * is easily missed between the description and the add-to-cart area. Box every
+ * state as the same pill with a visible grey border, plus an icon per state
+ * (inline SVG mask, follows currentColor). Out of stock reads muted. */
+.single-product p.stock {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	margin-block: var(--wp--preset--spacing--20);
+	padding: 0.45em 0.9em;
+	border: 1.5px solid color-mix(in srgb, var(--wp--preset--color--muted) 55%, var(--wp--preset--color--border));
+	border-radius: 999px;
+	background: var(--wp--preset--color--base-soft);
+	color: var(--wp--preset--color--ink) !important;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 600;
+	line-height: 1.3;
+}
+.single-product p.stock::before {
+	content: "";
+	flex: none;
+	width: 1.05em;
+	height: 1.05em;
+	background: currentColor;
+	-webkit-mask: var(--stock-icon) center / contain no-repeat;
+	mask: var(--stock-icon) center / contain no-repeat;
+}
+.single-product p.stock.in-stock { --stock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 2.8 2.8L16 10'/%3E%3C/svg%3E"); }
+.single-product p.stock.available-on-backorder { --stock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.single-product p.stock.out-of-stock {
+	--stock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E");
+	color: var(--wp--preset--color--ink-soft) !important;
+}
+
 /* ------------------------------------------------------------------ *
  * Product options (PPOM) — boxed like the site's info-panels
  *
