@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.61' );
+	define( 'THREEDUCATION_VERSION', '0.18.62' );
 }
 
 /**
@@ -101,7 +101,7 @@ function threducation_enqueue_assets() {
 		wp_enqueue_script(
 			'threeducation-cart-savings',
 			threeducation_asset_url( 'cart-savings.js' ),
-			array( 'wp-plugins', 'wp-element', 'wc-blocks-checkout', 'wc-price-format' ),
+			array( 'wp-data', 'wc-blocks-data-store', 'wc-price-format' ),
 			THREEDUCATION_VERSION,
 			true
 		);
