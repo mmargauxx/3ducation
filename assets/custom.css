@@ -3154,6 +3154,13 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	.wc-block-cart-items .wc-block-cart-item__total .wc-block-components-sale-badge {
 		display: none !important;
 	}
+	/* The unit price under the product name ("€ 329 → € 279") repeats the line
+	 * total on the right; on phones only the line total stays (decision
+	 * 02-12-2026). */
+	.wc-block-cart-items .wc-block-cart-item__prices,
+	.wc-block-components-order-summary .wc-block-components-order-summary-item__individual-prices {
+		display: none !important;
+	}
 }
 
 /* Classic .woocommerce-cart table fallback: same graceful wrapping so a long
