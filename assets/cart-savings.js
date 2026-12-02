@@ -5,8 +5,9 @@
  * already the sale price), and on phones the theme hides the sale badge and
  * the struck-through unit price to keep one price per line (custom.css). This
  * row keeps the discount visible: sum of (regular price − price) × quantity
- * over the cart items, read from the cart data store (wc/store/cart).
- * Only shown when there is something to save.
+ * over the cart items, read from the cart data store (wc/store/cart), the
+ * same fields WooCommerce's own "Bespaar" badge uses. Items at price 0 are
+ * skipped. Only shown when there is something to save.
  *
  * Why not a SlotFill (ExperimentalOrderMeta)? WordPress renders a Fill into
  * ONE slot only, and the checkout has two order summaries (the collapsible
@@ -36,7 +37,9 @@
 			var prices = item.prices || {};
 			var regular = parseInt( prices.regular_price, 10 );
 			var price = parseInt( prices.price, 10 );
-			if ( regular > price ) {
+			// price 0 = a bundled child priced through its parent (WPC
+			// Product Bundles) or a free item: not a discount.
+			if ( price > 0 && regular > price ) {
 				total += ( regular - price ) * ( item.quantity || 1 );
 			}
 		} );

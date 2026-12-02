@@ -3145,12 +3145,16 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	flex-shrink: 0;
 	white-space: nowrap;
 }
-/* On phones the sale badge under the line total is redundant (the struck-
- * through price already shows the discount) and too wide for the column: in
- * the order summary and in the block cart (where it also overlapped the
- * backorder badge and ran off screen). */
+/* The sale badge under the line total is too wide for the narrow order
+ * summary column (it crushed the product name letter by letter in the
+ * 782–1023px band) and redundant next to the "Je bespaart" totals row
+ * (assets/cart-savings.js): hidden in the order summary at every width. */
+.wc-block-components-order-summary .wc-block-components-order-summary-item__total-price .wc-block-components-sale-badge {
+	display: none !important;
+}
+/* Block cart on phones: same badge overlapped the backorder badge and ran
+ * off screen. On desktop the cart table has room, so it stays there. */
 @media (max-width: 781px) {
-	.wc-block-components-order-summary .wc-block-components-order-summary-item__total-price .wc-block-components-sale-badge,
 	.wc-block-cart-items .wc-block-cart-item__total .wc-block-components-sale-badge {
 		display: none !important;
 	}
