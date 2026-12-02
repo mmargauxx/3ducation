@@ -3163,6 +3163,20 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	}
 }
 
+/* "Je bespaart € …" row (assets/cart-savings.js) shares the order-meta slot
+ * with the PW Gift Cards form; pull it up so it sits right under the total. */
+.wc-block-components-order-meta:has(> .threeducation-savings) {
+	display: flex;
+	flex-direction: column;
+}
+.wc-block-components-order-meta > .threeducation-savings {
+	order: -1;
+	/* The slot wrapper already draws the divider above (no double line);
+	 * draw one below instead, to separate it from the gift card form. */
+	border-top: 0 !important;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+
 /* Classic .woocommerce-cart table fallback: same graceful wrapping so a long
  * pre-order date never widens the row or clips. */
 .woocommerce-cart table.cart td.product-name {

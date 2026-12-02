@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.60' );
+	define( 'THREEDUCATION_VERSION', '0.18.61' );
 }
 
 /**
@@ -93,6 +93,22 @@ function threducation_enqueue_assets() {
 			array(),
 			THREEDUCATION_VERSION,
 			true
+		);
+	}
+
+	// Winkelwagen + afrekenen: rij "Je bespaart € …" onder de totalen.
+	if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() ) ) {
+		wp_enqueue_script(
+			'threeducation-cart-savings',
+			threeducation_asset_url( 'cart-savings.js' ),
+			array( 'wp-plugins', 'wp-element', 'wc-blocks-checkout', 'wc-price-format' ),
+			THREEDUCATION_VERSION,
+			true
+		);
+		wp_add_inline_script(
+			'threeducation-cart-savings',
+			'window.threeducationCartSavings = ' . wp_json_encode( array( 'label' => __( 'Je bespaart', '3ducation' ) ) ) . ';',
+			'before'
 		);
 	}
 
