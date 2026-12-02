@@ -3128,6 +3128,30 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	color: var(--wp--preset--color--ink);
 }
 
+/* Checkout order summary: WooCommerce sets its product badges ("Beschikbaar
+ * via nabestelling", "Bespaar € 50,00") to white-space:nowrap, so the
+ * description column can't shrink below the widest badge and pushes the price
+ * column past the card edge on phones. Let the description shrink, let badges
+ * wrap, and keep the line total itself on one line. */
+.wc-block-components-order-summary .wc-block-components-order-summary-item__description {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.wc-block-components-order-summary .wc-block-components-product-badge {
+	white-space: normal;
+}
+.wc-block-components-order-summary .wc-block-components-order-summary-item__total-price {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+/* On phones the sale badge under the line total is redundant (the struck-
+ * through price already shows the discount) and too wide for the column. */
+@media (max-width: 781px) {
+	.wc-block-components-order-summary .wc-block-components-order-summary-item__total-price .wc-block-components-sale-badge {
+		display: none !important;
+	}
+}
+
 /* Classic .woocommerce-cart table fallback: same graceful wrapping so a long
  * pre-order date never widens the row or clips. */
 .woocommerce-cart table.cart td.product-name {
