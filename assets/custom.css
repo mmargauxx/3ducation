@@ -2768,6 +2768,7 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	align-items: center;
 	justify-content: center;
 	width: auto;
+	min-height: 0;
 	margin: 0;
 	padding: 0.48rem 0.75rem;
 	border-radius: 8px;
@@ -2838,18 +2839,59 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	display: none !important;
 }
 
-/* 2. Options required (variable / PPOM) → clean dark outline pill ("Opties"),
- *    avoiding color confusion with Workshops-cyan. */
-.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart) {
+/* 2. Options / product-page required ("Opties", backorder & non-purchasable
+ *    "Bekijk") → same clean magenta right-arrow as the Uitgelicht spotlight
+ *    cards, keeping the accessible label in the DOM via sr-only <span>. */
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart) {
+	position: relative;
+	width: 36px;
+	height: 36px;
+	padding: 0 0.2rem 0 0;
+	justify-content: flex-end;
+	font-size: 0;
+	line-height: 0;
+	color: transparent;
 	background-color: transparent;
-	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink);
-	color: var(--wp--preset--color--ink);
-}
-.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart):hover,
-.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart):focus-visible {
-	background-color: var(--wp--preset--color--ink);
+	border: 0;
 	box-shadow: none;
-	color: var(--wp--preset--color--surface);
+}
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart) > span {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart)::before {
+	content: "\2192";
+	content: "\2192" / "";
+	display: block;
+	font-family: var(--wp--preset--font-family--display);
+	font-weight: 700;
+	font-size: 1rem;
+	line-height: 1;
+	color: var(--wp--preset--color--magenta);
+	transition: color 0.16s ease;
+}
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart):hover,
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart):focus,
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart):focus-visible,
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart):active {
+	background-color: transparent;
+	box-shadow: none;
+	color: transparent;
+}
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart):focus-visible {
+	outline: 2px solid var(--wp--preset--color--magenta);
+	outline-offset: 2px;
+}
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart):hover::before,
+.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart):focus-visible::before {
+	color: var(--wp--preset--color--magenta-dark);
 }
 
 /* 3. Out-of-stock products: the "Uitverkocht" badge on the image already tells
@@ -2857,18 +2899,6 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
  *    card title & photo remain clickable for specs. */
 .shop-grid .wc-block-product.outofstock .wp-block-woocommerce-product-button {
 	display: none;
-}
-/* Non-purchasable in-stock fallback ("Bekijk") shares the clean dark outline. */
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button) {
-	background-color: transparent;
-	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink);
-	color: var(--wp--preset--color--ink);
-}
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):hover,
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):focus-visible {
-	background-color: var(--wp--preset--color--ink);
-	box-shadow: none;
-	color: var(--wp--preset--color--surface);
 }
 
 /* Pagination — compact white outline pills matching the "Opties" buttons,
@@ -3669,9 +3699,10 @@ object {
 		width: 44px;
 		height: 40px;
 	}
-	.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart) {
-		min-height: 40px;
-		padding: 0.45rem 0.7rem;
+	.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button:not(.ajax_add_to_cart) {
+		width: 44px;
+		height: 40px;
+		padding: 0 0.2rem 0 0;
 	}
 }
 
