@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.67' );
+	define( 'THREEDUCATION_VERSION', '0.18.68' );
 }
 
 /**
@@ -1071,24 +1071,49 @@ function threeducation_cookies_render_admin_page() {
 
 /**
  * Normalise the shop/loop add-to-cart button labels:
- *   – "In winkelwagen"  — products that add straight to the cart (ajax);
- *   – "Selecteer opties" — products sent to their page to pick a variation
- *     or fill options (variable, or simple products with PPOM options);
- *   – default ("Lees meer") — unavailable / out-of-stock products.
+ *   – "In winkelwagen" — in-stock products that add straight to the cart (ajax);
+ *   – "Bekijk"         — backorder products (sent to the product page first so
+ *     shoppers see the supplier-order notice) and non-purchasable items;
+ *   – "Opties"         — in-stock products sent to their page to pick a
+ *     variation or fill PPOM options.
  *
  * Runs at a late priority so it wins over plugins (e.g. PPOM) that also
- * filter this label. Mirrors the button-colour states in custom.css, which
- * key off the same add_to_cart_button / ajax_add_to_cart classes.
+ * filter this label. Mirrors the button states in custom.css.
  */
 function threeducation_add_to_cart_text( $text, $product ) {
-	if ( ! $product || ! ( $product->is_purchasable() && $product->is_in_stock() ) ) {
+	if ( ! $product instanceof WC_Product ) {
 		return $text;
+	}
+	if ( ! $product->is_in_stock() || ! $product->is_purchasable() || $product->is_on_backorder() ) {
+		return __( 'Bekijk', '3ducation' );
 	}
 	return $product->supports( 'ajax_add_to_cart' )
 		? __( 'In winkelwagen', '3ducation' )
-		: __( 'Selecteer opties', '3ducation' );
+		: __( 'Opties', '3ducation' );
 }
 add_filter( 'woocommerce_product_add_to_cart_text', 'threeducation_add_to_cart_text', 9999, 2 );
+
+/**
+ * Prevent one-click AJAX add-to-cart from the product grid for backorder items:
+ * send shoppers to the product page instead so they read the backorder notice
+ * ("Dit product wordt besteld bij de leverancier.") before ordering.
+ */
+function threeducation_disable_ajax_cart_for_backorder( $supports, $feature, $product ) {
+	if ( 'ajax_add_to_cart' === $feature && $product instanceof WC_Product && $product->is_on_backorder() ) {
+		return false;
+	}
+	return $supports;
+}
+add_filter( 'woocommerce_product_supports', 'threeducation_disable_ajax_cart_for_backorder', 20, 3 );
+
+/** Point loop add-to-cart links for backorder products to their product page. */
+function threeducation_backorder_add_to_cart_url( $url, $product ) {
+	if ( $product instanceof WC_Product && $product->is_on_backorder() ) {
+		return get_permalink( $product->get_id() );
+	}
+	return $url;
+}
+add_filter( 'woocommerce_product_add_to_cart_url', 'threeducation_backorder_add_to_cart_url', 20, 2 );
 
 /**
  * Mark custom relative navigation links (e.g. /oplossingen, /workshops) with
@@ -1324,12 +1349,21 @@ add_filter( 'woocommerce_catalog_orderby', 'threeducation_catalog_orderby_option
 add_filter( 'woocommerce_default_catalog_orderby_options', 'threeducation_catalog_orderby_options' );
 
 /**
- * Default ordering: "Aanbevolen" on the main shop page (no category, tag or
- * search), A → Z everywhere else. WooCommerce's stored default is
- * 'menu_order', which isn't in the options list above.
+ * Show 20 products per page (4×5 grid on desktop, 2×10 on mobile)
+ * on shop, category, tag and product-search archives instead of WC's 4×4 (16).
+ */
+function threeducation_shop_per_page() {
+	return 20;
+}
+add_filter( 'loop_shop_per_page', 'threeducation_shop_per_page', 20 );
+
+/**
+ * Default ordering: "Aanbevolen" on the main shop page and on product
+ * category/tag archives (in-stock + featured + best-sellers first, out-of-stock
+ * last), A → Z on search results.
  */
 function threeducation_default_catalog_orderby() {
-	if ( function_exists( 'is_shop' ) && is_shop() && ! is_search() ) {
+	if ( ! is_search() && function_exists( 'is_woocommerce' ) && ( is_shop() || is_product_taxonomy() ) ) {
 		return 'aanbevolen';
 	}
 	return 'title';
@@ -1657,8 +1691,9 @@ function threeducation_get_category_spotlight_products( $term_id ) {
 		return $out;
 	}
 
-	// 3. Globale selectie (met eigen terugval op de nieuwste producten).
-	return threeducation_spotlight_products();
+	// Geen terugval op globale spotlights op een categoriepagina: toon de strook
+	// enkel wanneer er relevante uitgelichte producten voor deze categorie zijn.
+	return array();
 }
 
 /** Laad WooCommerce's zoekbare product-<select> op het categorie-bewerkscherm. */
@@ -2006,6 +2041,15 @@ add_filter( 'preorder_avaiable_date_text', 'threeducation_wrap_preorder_availabl
  * <span class="onsale on-preorder"> inside the product-image-gallery block,
  * where WooCommerce's sale flash sits, so both flags share the same corner.
  */
+/**
+ * Normalise the single-product sale badge text ("Aanbieding!" -> "Aanbieding")
+ * so it matches the shop grid's block sale badge word-for-word.
+ */
+function threeducation_sale_flash_text( $html ) {
+	return '<span class="onsale">' . esc_html__( 'Aanbieding', '3ducation' ) . '</span>';
+}
+add_filter( 'woocommerce_sale_flash', 'threeducation_sale_flash_text', 20 );
+
 function threeducation_is_single_preorder_product( $product ) {
 	if ( ! $product instanceof WC_Product ) {
 		return false;
@@ -4083,7 +4127,7 @@ function threeducation_footer_defaults() {
 		'adres'        => "Vrasenestraat 40\n9100 Nieuwkerken-Waas",
 		'telefoon'     => '+32 468 11 82 42',
 		'email'        => 'info@3ducation.be',
-		'merken'       => 'Verkooppunt van Creality · Bambu Lab · Polymaker · Winkle · Aurapol',
+		'merken'       => 'Verkooppunt van Creality · Elegoo · Bambu Lab · Polymaker · Winkle · SUNLU · Snapmaker · AURAPOL',
 	);
 }
 

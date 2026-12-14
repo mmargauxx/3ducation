@@ -18,7 +18,7 @@ $threeducation_cookies = threeducation_cookies_settings();
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"style":{"color":{"text":"var:preset|color|mist"}}} -->
-<p class="has-text-color" style="color:var(--wp--preset--color--mist)">Leer printen, print om te leren. 3D-printers, filamenten, resin en hands-on workshops, met advies en service erbij.</p>
+<p class="has-text-color" style="color:var(--wp--preset--color--mist)">Learn to Print. Print to Learn. Jouw 3D-printshop in Nieuwkerken-Waas voor persoonlijk advies, workshops en lokale service.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"style":{"typography":{"textTransform":"uppercase","letterSpacing":"1px","fontWeight":"500"},"color":{"text":"var:preset|color|surface"}},"fontSize":"small","fontFamily":"display"} -->

@@ -12,7 +12,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"align":"center","style":{"color":{"text":"var:preset|color|ink-soft"}},"fontSize":"large"} -->
-<p class="has-text-align-center has-text-color has-large-font-size" style="color:var(--wp--preset--color--ink-soft)">Printers, filamenten, resin, accessoires en workshops, alles op één plek, met advies en service erbij.</p>
+<p class="has-text-align-center has-text-color has-large-font-size" style="color:var(--wp--preset--color--ink-soft)">Printers, filamenten, resin, accessoires en workshops: alles op één plek, direct online te bestellen of af te halen in de winkel.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:spacer {"height":"var:preset|spacing|40"} -->

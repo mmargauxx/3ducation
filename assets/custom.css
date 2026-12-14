@@ -44,7 +44,8 @@ a:focus-visible {
 	/* The wp:cover block now provides the photo (editable in the Site Editor)
 	   and the left→right gradient scrim overlay that keeps the light text
 	   legible; here we only pin the height and keep content off the edge. */
-	min-height: clamp(440px, 60vh, 640px);
+	min-height: 80vh;
+	min-height: 80dvh;
 	padding-inline: var(--wp--preset--spacing--40);
 }
 /* .home-hero__content is a 1240 band centred like the rest of the page (both
@@ -60,6 +61,15 @@ a:focus-visible {
 }
 .home-hero__content > .home-hero__ctas {
 	max-width: none;
+}
+/* On desktop (>=1200px) the three pillar links already sit in the top header
+ * navigation; show the three hero buttons only once the nav collapses into
+ * the mobile menu (<1200px) for above-the-fold conversion. */
+@media (min-width: 1200px) {
+	.home-hero__ctas,
+	.home-hero__ctas-spacer {
+		display: none !important;
+	}
 }
 /* Pillar CTAs over the dark hero photo: dark translucent glass with each
  * pillar's border color (magenta / cyan / amber) that fills solid on hover. */
@@ -116,7 +126,6 @@ a:focus-visible {
 	color: var(--wp--preset--color--mist-soft);
 }
 @media (max-width: 781px) {
-	.home-hero { min-height: clamp(380px, 70vh, 520px); }
 	/* Vertical scrim on narrow screens where the text spans full width — override
 	   the Cover overlay's inline gradient (hence !important). */
 	.home-hero .wp-block-cover__background {
@@ -201,6 +210,12 @@ a:focus-visible {
  * Audience split: B2B (scholen) / B2C (thuis) two-up, color-coded.
  * Shares the bento/pillars card language — accent bar + hover-lift.
  * ------------------------------------------------------------------ */
+.audience-head__text {
+	max-width: 720px;
+}
+.audience-head__text > p {
+	margin-top: 0.65rem;
+}
 .audience-split {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
@@ -288,13 +303,10 @@ a:focus-visible {
 }
 
 /* ------------------------------------------------------------------ *
- * Product cards: image ratio + hover lift in shop grids
+ * Product cards: calm hover (no jumping cards in shop grids)
  * ------------------------------------------------------------------ */
 .wp-block-woocommerce-product-template li {
-	transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.wp-block-woocommerce-product-template li:hover {
-	transform: translateY(-3px);
+	transition: border-color 0.16s ease, box-shadow 0.18s ease;
 }
 .wc-block-components-product-image img,
 .wp-block-woocommerce-product-image img {
@@ -308,24 +320,34 @@ a:focus-visible {
 /* Mini-cart trigger spacing */
 .wc-block-mini-cart__button { padding-inline: 0.4rem; }
 
-/* Sale badge ("Aanbieding!"): a square amber box with white Space Grotesk
- * text, replacing WooCommerce's default rounded green pill/circle. Covers the
- * legacy gallery flash and the block-based sale badge (shop grid + product
- * detail page). */
+/* Unified product status badges ("Aanbieding", "Pre-order", "Uitverkocht",
+ * "Op nabestelling"): one shared geometry (6px radius, 0.68rem uppercase
+ * Display bold, compact padding) across shop grids, single product pages,
+ * and cart lines. */
 .onsale,
 .wc-block-components-sale-badge,
 .wc-block-components-product-sale-badge {
 	background-color: var(--wp--preset--color--amber) !important;
 	color: var(--wp--preset--color--surface) !important;
 	border: 0 !important;
-	border-radius: 0 !important;
+	border-radius: 6px !important;
 	font-family: var(--wp--preset--font-family--display) !important;
+	font-size: 0.68rem !important;
 	font-weight: 700 !important;
-	letter-spacing: 0.01em;
-	padding: 0.4em 0.7em !important;
+	letter-spacing: 0.06em !important;
+	text-transform: uppercase !important;
+	padding: 0.34em 0.65em !important;
 	min-height: 0 !important;
 	min-width: 0 !important;
 	line-height: 1.2 !important;
+}
+/* Single product gallery: slightly roomier badge with a clean 12px corner
+ * inset matching the rounded product image. */
+.wp-block-woocommerce-product-image-gallery .onsale {
+	top: 12px !important;
+	left: 12px !important;
+	font-size: 0.72rem !important;
+	padding: 0.38em 0.72em !important;
 }
 
 /* ------------------------------------------------------------------ *
@@ -920,96 +942,128 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 }
 
 /* --- Product spotlights (shop) ---
- * Three hand-picked products at the top of the shop (admin-selectable), so the
- * storefront leads with a light three-up row instead of one heavy banner. Each
- * card carries a tricolor accent and is fully clickable. */
-.spotlights-wrap { margin-block: 0; }
+ * Compact horizontal three-up feature row (~130px tall instead of ~420px) so
+ * the real product grid starts above the fold on desktop and close to the top
+ * on mobile. Calm hover (no jumping cards): subtle border accent + soft image
+ * scale inside the square thumbnail. */
+.spotlights-wrap {
+	margin-top: var(--wp--preset--spacing--30);
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+.spotlights-label {
+	margin: 0 0 0.55rem;
+	font-size: 0.72rem !important;
+	font-weight: 500;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--amber);
+}
 .spotlights {
 	display: grid;
-	/* Vaste drie kolommen, geen auto-fit. Met auto-fit rekte één uitgelicht
-	 * product zich over de volle breedte uit -- een kaart van 1240px met een
-	 * kleine productfoto erin. Nu houdt één kaart een derde van de rij, alsof
-	 * er nog twee naast konden staan, en blijft het beeld rustig ongeacht
-	 * hoeveel producten er per categorie gekozen zijn. */
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: var(--wp--preset--spacing--30);
 	align-items: stretch;
 }
-/* In de smalle tabletband zijn drie kolommen te krap voor een leesbare
- * kaart; twee derde-breedtes lezen daar beter. */
-@media (max-width: 1023px) {
-	.spotlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 782px) and (max-width: 1023px) {
+	.spotlights { gap: var(--wp--preset--spacing--20); }
+	.spotlight-card { gap: 0.65rem; padding: 0.55rem 0.7rem 0.55rem 0.55rem; }
+	.spotlight-card__media { flex-basis: 64px; width: 64px; height: 64px; }
 }
 .spotlight-card {
-	--spot-accent: var(--wp--preset--color--magenta);
+	--spot-accent: var(--wp--preset--color--amber);
 	display: flex;
-	flex-direction: column;
+	flex-direction: row;
+	align-items: center;
+	gap: 0.85rem;
+	padding: 0.65rem 0.9rem 0.65rem 0.65rem;
 	overflow: hidden;
 	border: 1px solid var(--wp--preset--color--border);
-	border-radius: 16px;
+	border-radius: 14px;
 	background: var(--wp--preset--color--surface);
 	text-decoration: none;
 	color: var(--wp--preset--color--ink);
-	transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+	transition: box-shadow 0.18s ease, border-color 0.16s ease;
 }
-.spotlight-card:hover {
-	transform: translateY(-3px);
+.spotlight-card:hover,
+.spotlight-card:focus-visible {
 	border-color: var(--spot-accent);
-	box-shadow: 0 14px 34px rgba(20, 21, 26, 0.09);
+	box-shadow: 0 10px 26px -18px rgba(20, 21, 26, 0.25);
 }
 .spotlight-card--magenta { --spot-accent: var(--wp--preset--color--magenta); }
 .spotlight-card--cyan    { --spot-accent: var(--wp--preset--color--cyan); }
 .spotlight-card--amber   { --spot-accent: var(--wp--preset--color--amber); }
-.spotlight-card__media { display: block; background: var(--wp--preset--color--base-soft); }
+.spotlight-card__media {
+	display: block;
+	flex: 0 0 84px;
+	width: 84px;
+	height: 84px;
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--wp--preset--color--base);
+}
 .spotlight-card__media img {
 	display: block;
 	width: 100%;
-	height: auto;
-	aspect-ratio: 4 / 3;
-	object-fit: cover;
+	height: 100%;
+	object-fit: contain;
+	transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.spotlight-card:hover .spotlight-card__media img {
+	transform: scale(1.04);
 }
 .spotlight-card__body {
 	display: flex;
-	flex: 1;
+	flex: 1 1 auto;
+	min-width: 0;
 	flex-direction: column;
-	gap: 0.35rem;
-	padding: 1rem 1.15rem 1.15rem;
+	gap: 0.2rem;
+	padding: 0;
 }
 .spotlight-card__eyebrow {
 	font-family: var(--wp--preset--font-family--display);
 	font-weight: 500;
-	font-size: 0.72rem;
-	letter-spacing: 1px;
+	font-size: 0.68rem;
+	letter-spacing: 1.2px;
 	text-transform: uppercase;
 	color: var(--spot-accent);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 .spotlight-card__title {
 	font-family: var(--wp--preset--font-family--display);
 	font-weight: 700;
-	font-size: 1.05rem;
-	line-height: 1.2;
+	font-size: 0.92rem;
+	line-height: 1.22;
 	letter-spacing: -0.01em;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.spotlight-card__foot {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-top: 0.25rem;
 }
 .spotlight-card__price {
 	font-family: var(--wp--preset--font-family--display);
 	font-weight: 700;
+	font-size: 0.92rem;
 	color: var(--wp--preset--color--ink);
 }
-.spotlight-card__price del { color: var(--wp--preset--color--muted); font-weight: 500; margin-right: 0.4em; }
+.spotlight-card__price del { color: var(--wp--preset--color--muted); font-weight: 500; font-size: 0.8rem; margin-right: 0.35em; }
 .spotlight-card__price ins { text-decoration: none; }
 .spotlight-card__cta {
-	margin-top: auto;
-	padding-top: 0.4rem;
 	font-family: var(--wp--preset--font-family--display);
-	font-weight: 500;
-	font-size: 0.85rem;
+	font-weight: 700;
+	font-size: 0.9rem;
 	color: var(--spot-accent);
 }
 @media (max-width: 781px) {
-	/* Op mobiel niet drie volle kaarten onder elkaar (dat duwt het
-	 * productraster ver onder de vouw): toon ze als een horizontale swipe-rij
-	 * met scroll-snap, zodat één kaart mooi vult en de volgende zichtbaar
-	 * "gluurt" — de bezoeker ziet zo sneller producten en de sorteerbalk. */
 	.spotlights {
 		grid-template-columns: none;
 		display: flex;
@@ -1020,57 +1074,73 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	}
 	.spotlights::-webkit-scrollbar { display: none; }
 	.spotlights .spotlight-card {
-		flex: 0 0 80%;
+		flex: 0 0 84%;
 		scroll-snap-align: start;
+	}
+	.spotlight-card__media {
+		flex-basis: 72px;
+		width: 72px;
+		height: 72px;
 	}
 }
 
-/* --- Category chips (shop) ---
- * A slim, wrapping row of category links, so the product grid leads the
- * page instead of a tall bank of image cards. One tricolor accent per chip;
- * hover fills the pill for a punchy, on-brand state. */
-.cat-chips-wrap { margin-block: 0; }
-/* .category-chips-container is an alias class the pattern also prints on this
- * same <nav>, so the flex row can be targeted by either name. Gap is a
- * standardized design token, not a raw px value. */
+/* --- Category & subcategory chips (shop) ---
+ * Compact left-aligned wayfinder row directly under the shop/category header.
+ * Single horizontal scrollable line on mobile so chips never push products
+ * below the fold. Calm hover without translateY jump. */
+.cat-chips-wrap {
+	margin-top: var(--wp--preset--spacing--30);
+	margin-bottom: var(--wp--preset--spacing--30);
+}
 .cat-chips,
 .category-chips-container {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: center;
-	gap: var(--wp--preset--spacing--30);
+	justify-content: flex-start;
+	gap: 0.55rem;
 }
 .cat-chip {
-	--chip-accent: var(--wp--preset--color--ink);
+	--chip-accent: var(--wp--preset--color--amber);
 	display: inline-flex;
 	align-items: center;
-	gap: 0.6rem;
-	padding: 0.7rem 1.25rem;
-	border: 1.5px solid var(--wp--preset--color--border);
+	gap: 0.45rem;
+	padding: 0.5rem 0.9rem;
+	border: 1px solid var(--wp--preset--color--border);
 	border-radius: 999px;
 	background: var(--wp--preset--color--surface);
 	font-family: var(--wp--preset--font-family--display);
-	font-size: 1.05rem;
+	font-size: 0.875rem;
 	line-height: 1;
 	text-decoration: none;
 	color: var(--wp--preset--color--ink);
-	transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+	white-space: nowrap;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-/* Accent dot */
 .cat-chip::before {
 	content: "";
-	width: 11px;
-	height: 11px;
+	width: 8px;
+	height: 8px;
 	border-radius: 50%;
 	background: var(--chip-accent);
 	flex: 0 0 auto;
 	transition: background-color 0.15s ease;
 }
-.cat-chip__name { font-weight: 700; }
+.cat-chip--back {
+	--chip-accent: var(--wp--preset--color--ink);
+	background: var(--wp--preset--color--base-soft);
+	border-color: var(--wp--preset--color--border);
+}
+.cat-chip--back::before {
+	display: none;
+}
+.cat-chip__arrow {
+	font-weight: 700;
+}
+.cat-chip__name { font-weight: 600; }
 .cat-chip__count {
 	color: var(--wp--preset--color--muted);
 	font-weight: 500;
-	font-size: 0.9rem;
+	font-size: 0.8rem;
 }
 .cat-chip--magenta { --chip-accent: var(--wp--preset--color--magenta); }
 .cat-chip--cyan    { --chip-accent: var(--wp--preset--color--cyan); }
@@ -1078,16 +1148,13 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 .cat-chip:hover {
 	background: var(--chip-accent);
 	border-color: var(--chip-accent);
-	transform: translateY(-1px);
 }
 .cat-chip:hover,
 .cat-chip:hover .cat-chip__name,
-.cat-chip:hover .cat-chip__count { color: var(--wp--preset--color--surface); }
+.cat-chip:hover .cat-chip__count,
+.cat-chip:hover .cat-chip__arrow { color: var(--wp--preset--color--surface); }
 .cat-chip:hover::before { background: var(--wp--preset--color--surface); }
 
-/* Active state — the chip for the category currently being viewed stays filled
- * with its accent (the hover fill, made persistent) so shoppers can see where
- * they are. Set via .is-active + aria-current="page" in the pattern. */
 .cat-chip.is-active,
 .cat-chip[aria-current="page"] {
 	background: var(--chip-accent);
@@ -1102,23 +1169,25 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 .cat-chip.is-active::before,
 .cat-chip[aria-current="page"]::before { background: var(--wp--preset--color--surface); }
 
-/* On phones, shrink the chips so at least two fit on every line. Desktop keeps
- * the larger, roomier chips above. A tight column-gap keeps two per line, while
- * a roomier row-gap gives vertical breathing room between the wrapped lines. */
+/* Mobile: single horizontal scrollable strip instead of 3 stacked rows. */
 @media (max-width: 781px) {
 	.cat-chips,
 	.category-chips-container {
-		column-gap: var(--wp--preset--spacing--20);
-		row-gap: var(--wp--preset--spacing--30);
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+		gap: 0.5rem;
+		padding-bottom: 0.15rem;
 	}
-	/* Taller chips (more vertical padding); width is unchanged so two still fit. */
+	.cat-chips::-webkit-scrollbar,
+	.category-chips-container::-webkit-scrollbar { display: none; }
 	.cat-chip {
-		gap: 0.45rem;
-		padding: 0.65rem 0.85rem;
-		font-size: 0.9rem;
+		flex: 0 0 auto;
+		min-height: 38px;
+		padding: 0.5rem 0.85rem;
+		font-size: 0.85rem;
 	}
-	.cat-chip::before { width: 9px; height: 9px; }
-	.cat-chip__count { font-size: 0.8rem; }
 }
 
 /* ------------------------------------------------------------------ *
@@ -1126,6 +1195,89 @@ body:has(.cookie-consent[open]) .site-popup-pill {
  *
  * Equal, color-coded cards — webshop / workshops / service — reusing the
  * bento's accent-bar + hover-lift language so the split reads as one family.
+ * ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ *
+ * Homepage USP strip (patterns/pillars.php)
+ *
+ * Open three-column promise row on surface ground with tricolor top rules —
+ * intentionally unboxed so it breathes below the two audience cards.
+ * ------------------------------------------------------------------ */
+.usp-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: var(--wp--preset--spacing--50);
+	align-items: start;
+}
+.usp-grid > * { margin-block-start: 0; }
+.usp-item {
+	padding-top: 1.25rem;
+	border-top: 3px solid var(--usp-accent, var(--wp--preset--color--ink));
+	display: flex;
+	flex-direction: column;
+}
+.usp-item--magenta { --usp-accent: var(--wp--preset--color--magenta); }
+.usp-item--amber   { --usp-accent: var(--wp--preset--color--amber); }
+.usp-item--cyan    { --usp-accent: var(--wp--preset--color--cyan); }
+.usp-item .wp-block-heading {
+	margin-top: 0;
+	line-height: 1.2;
+}
+.usp-item p {
+	margin-top: 0.65rem;
+	margin-bottom: 0;
+}
+.usp-item__link {
+	margin-top: 0.95rem !important;
+}
+.usp-item__link a {
+	text-decoration: none;
+	font-weight: 500;
+	color: var(--wp--preset--color--ink);
+}
+.usp-item__link a:hover {
+	color: var(--wp--preset--color--magenta);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+@media (max-width: 1023px) {
+	.usp-grid { gap: var(--wp--preset--spacing--40); }
+}
+@media (max-width: 781px) {
+	.usp-grid { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------------ *
+ * Homepage showroom intro & photo gallery (patterns/showroom.php)
+ * ------------------------------------------------------------------ */
+.showroom-head {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+	gap: var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
+	align-items: end;
+}
+.showroom-head > * { margin-block-start: 0; }
+.showroom-head .wp-block-heading { margin-top: 0; }
+.showroom-head p:not(.print-eyebrow) { margin-top: 0.75rem; margin-bottom: 0; }
+.showroom-meta {
+	padding-left: var(--wp--preset--spacing--40);
+	border-left: 2px solid var(--wp--preset--color--border);
+}
+.showroom-meta p {
+	margin-top: 0 !important;
+	margin-bottom: 0.85rem !important;
+}
+@media (max-width: 1023px) {
+	.showroom-head { grid-template-columns: 1fr; }
+	.showroom-meta {
+		padding-left: 0;
+		border-left: none;
+		padding-top: var(--wp--preset--spacing--30);
+		border-top: 1px solid var(--wp--preset--color--border);
+	}
+}
+
+/* ------------------------------------------------------------------ *
+ * Pillars: legacy three-way split classes (kept for any saved overrides)
  * ------------------------------------------------------------------ */
 .pillars {
 	display: grid;
@@ -1280,7 +1432,7 @@ body:has(.cookie-consent[open]) .site-popup-pill {
  * before the sale span, so stack it just below the amber badge instead of
  * overlapping in the shared top-left corner. */
 .wp-block-woocommerce-product-image-gallery .onsale.on-preorder:has(~ .onsale:not(.on-preorder)) {
-	top: 2.2em;
+	top: 2.8rem !important;
 }
 
 /* Related products: a product with no related items renders the block as an
@@ -1968,8 +2120,8 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
 .error-404__stage {
 	position: relative;
 	display: inline-block;
-	padding: 1.5rem 2.5rem;
-	margin-bottom: 0.5rem;
+	padding: 0.9rem 1.85rem;
+	margin-bottom: 0.4rem;
 }
 .error-404__stage::before {
 	content: "";
@@ -1995,7 +2147,20 @@ form.variations_form:has(#pwgc-purchase-container) .woocommerce-variation.single
 	font-weight: 700;
 	line-height: 0.9;
 	letter-spacing: -0.04em;
-	font-size: clamp(6rem, 22vw, 14rem);
+	font-size: clamp(4rem, 11vw, 7rem);
+}
+/* Inside shop / search empty states, keep the 404 even more compact. */
+.empty-state .error-404__stage {
+	padding: 0.65rem 1.4rem;
+}
+.empty-state .error-404__code {
+	font-size: clamp(3.25rem, 8.5vw, 5.25rem);
+}
+.empty-state .wp-block-heading {
+	font-size: var(--wp--preset--font-size--x-large) !important;
+}
+.empty-state p {
+	font-size: var(--wp--preset--font-size--medium) !important;
 }
 .error-404__digit { display: inline-block; }
 .error-404__digit--magenta { color: var(--wp--preset--color--magenta); }
@@ -2222,32 +2387,32 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 }
 
 /* ------------------------------------------------------------------ *
- * Shop product search (archive-product header row)
+ * Shop product search (single inline search bar beside archive H1)
  * ------------------------------------------------------------------ */
-/* WooCommerce's product-search block ships unstyled; dress it as a joined
- * input + button pill in the brand palette so it sits with the storefront. */
 .shop-search .wc-block-product-search__label {
-	display: block;
-	margin-bottom: 0.35rem;
-	font-family: var(--wp--preset--font-family--display);
-	font-size: 0.75rem;
-	font-weight: 500;
-	letter-spacing: 1px;
-	text-transform: uppercase;
-	color: var(--wp--preset--color--muted);
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
 }
-/* Span the full content width above the product grid; the input flexes to
- * fill the row and the button stays its natural size on the right. */
-.shop-search { width: 100%; }
+.shop-search { width: 100%; margin: 0; }
 .shop-search .wc-block-product-search__fields {
 	display: flex;
 	align-items: stretch;
 	width: 100%;
+	height: 2.75rem;
 }
 .shop-search .wc-block-product-search__field {
 	flex: 1 1 auto;
 	min-width: 0;
-	padding: 0.65em 0.9em;
+	box-sizing: border-box;
+	height: 2.75rem;
+	padding: 0 0.9em;
 	background: var(--wp--preset--color--surface);
 	border: 1.5px solid var(--wp--preset--color--border);
 	border-right: 0;
@@ -2264,7 +2429,7 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 .shop-search .wc-block-product-search__button {
 	display: flex;
 	align-items: center;
-	padding: 0 1em;
+	padding: 0 0.95em;
 	background: var(--wp--preset--color--ink);
 	color: var(--wp--preset--color--surface);
 	border: 0;
@@ -2278,23 +2443,35 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 }
 
 /* ------------------------------------------------------------------ *
- * Shop filter sidebar
+ * Shop filter sidebar (full-length, no inner scrollbars)
  * ------------------------------------------------------------------ */
-/* Separate each filter group and give headings the display-font treatment
- * consistent with the rest of the storefront. */
+/* Wanneer geen enkel filter zichtbaar is (bv. lege categorie zoals Workshops),
+ * verberg de lege zijbalk-kolom zodat het productraster of de 404/lege staat
+ * mooi gecentreerd over de volle breedte staat. */
+.shop-layout > .shop-filters:not(:has(.wc-block-product-filters__overlay-content > :not(.wc-block-product-filter--hidden))) {
+	display: none;
+}
+.shop-layout:not(:has(.wc-block-product-filters__overlay-content > :not(.wc-block-product-filter--hidden))) > .wp-block-column:not(.shop-filters) {
+	flex-basis: 100% !important;
+}
 .shop-filters .wp-block-woocommerce-product-filter-taxonomy,
+.shop-filters .wp-block-woocommerce-product-filter-attribute,
 .shop-filters .wp-block-woocommerce-product-filter-price,
 .shop-filters .wp-block-woocommerce-product-filter-status {
-	margin-bottom: var(--wp--preset--spacing--50);
+	margin-bottom: var(--wp--preset--spacing--30);
+	padding-bottom: var(--wp--preset--spacing--30);
+	border-bottom: 1px solid var(--wp--preset--color--border);
+}
+.shop-filters .wp-block-woocommerce-product-filter-taxonomy:last-child {
+	border-bottom: 0;
+	margin-bottom: 0;
+	padding-bottom: 0;
 }
 .shop-filters h3 {
+	margin-top: 0;
 	margin-bottom: var(--wp--preset--spacing--20);
 	font-family: var(--wp--preset--font-family--display);
-}
-/* Keep the category list (many terms) from dominating the column. */
-.shop-filters .wc-block-product-filter-checkbox-list {
-	max-height: 260px;
-	overflow-y: auto;
+	font-size: 0.92rem !important;
 }
 /* Magenta accent throughout the sidebar. */
 .shop-filters input[type="checkbox"],
@@ -2335,10 +2512,6 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 .shop-filters .wc-block-product-filter-clear-button {
 	color: var(--wp--preset--color--magenta);
 	text-decoration-color: var(--wp--preset--color--magenta);
-}
-/* Tint the category scroll list's scrollbar to match. */
-.shop-filters .wc-block-product-filter-checkbox-list {
-	scrollbar-color: var(--wp--preset--color--magenta) transparent;
 }
 
 /* ------------------------------------------------------------------ *
@@ -2393,191 +2566,305 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 }
 
 /* ------------------------------------------------------------------ *
- * Shop product grid — four per row, uniform card height
+ * Shop product grid — crisp boxed cards, strong price + compact buy button
  * ------------------------------------------------------------------ */
-/* Stretch every card in a row to the tallest card's height, then make each
- * card a full-height flex column so the add-to-cart button bottom-aligns no
- * matter how tall the title or price above it is. */
 .shop-grid .wp-block-woocommerce-product-template {
 	align-items: stretch;
+	gap: 0.75rem !important;
+}
+.shop-grid .wc-block-product-template.is-flex-container > li {
+	width: calc(25% - 0.5625rem) !important;
 }
 .shop-grid .wc-block-product {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	height: 100%;
+	box-sizing: border-box;
+	padding: 0.75rem;
+	background: var(--wp--preset--color--surface);
+	border: 1px solid var(--wp--preset--color--border);
+	border-radius: 14px;
+	transition: border-color 0.16s ease, box-shadow 0.18s ease;
 }
-/* Two per row on mobile. WooCommerce's flex template ships 1 column below
- * 600px (each li 100%) and jumps straight to 4 above it; force 2-up across the
- * whole ≤781px range so phones show a pair and small tablets don't cram four.
- * (calc mirrors WC's own .columns-2 formula for the 1.25em flex gap.)
- * !important is required because WC pins the width with a specificity hack —
- * `.is-flex-container.is-flex-container.columns-4 > li` (0,4,1), a duplicated
- * class — which otherwise outranks a normal theme selector from 600px up. */
+.shop-grid .wc-block-product:hover {
+	border-color: var(--wp--preset--color--muted);
+	box-shadow: 0 12px 26px -20px rgba(20, 21, 26, 0.28);
+}
 @media (max-width: 781px) {
+	.shop-grid .wp-block-woocommerce-product-template {
+		gap: 0.6rem !important;
+	}
 	.shop-grid .wc-block-product-template.is-flex-container > li {
-		width: calc(50% - 0.625em) !important;
+		width: calc(50% - 0.3rem) !important;
+	}
+	.shop-grid .wc-block-product {
+		padding: 0.6rem;
 	}
 }
-/* Tablet band (782–1023px): WooCommerce keeps its 4-up desktop layout here,
- * cramming cards to ~150px so product titles clamp and truncate mid-word — worse
- * on the shop archive where the filter sidebar narrows the grid column further.
- * Force 3-up so titles have room to breathe. (calc mirrors WC's .columns-3
- * formula for the 1.25em flex gap: (N-1)*gap/N = 2*1.25em/3 ≈ 0.834em.)
- * !important for the same reason as the ≤781px rule above — beat WC's
- * duplicated-class specificity hack on .columns-4. */
 @media (min-width: 782px) and (max-width: 1023px) {
 	.shop-grid .wc-block-product-template.is-flex-container > li {
-		width: calc(33.333% - 0.834em) !important;
+		width: calc(33.333% - 0.5rem) !important;
 	}
 }
-/* Fixed square media box gives every card the same image height;
- * contain keeps the whole product visible on its white background. */
+/* Fixed square media box with gentle image zoom inside — card stays still. */
 .shop-grid .wc-block-components-product-image {
-	margin-bottom: var(--wp--preset--spacing--20);
+	position: relative;
+	margin-bottom: 0.65rem;
+	overflow: hidden;
+	border-radius: 10px;
+	background: var(--wp--preset--color--surface);
 }
 .shop-grid .wc-block-components-product-image img {
 	aspect-ratio: 1 / 1;
 	width: 100%;
 	object-fit: contain;
 	background: var(--wp--preset--color--surface);
-	border-radius: 8px;
+	border-radius: 10px;
+	transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
-/* Pre-order loop badge: the plugin outputs it as an absolutely-positioned
- * .onsale span, but the block product card is not a positioning context, so it
- * escapes to the page corner. Make the card the anchor and sit the badge over
- * the image's top-RIGHT corner, mirroring the amber AANBIEDING sale badge. */
-.shop-grid .wc-block-product { position: relative; }
+.shop-grid .wc-block-product:hover .wc-block-components-product-image img {
+	transform: scale(1.03);
+}
+/* Shop grid status badges: identical geometry and 8px corner inset on the
+ * product image so Uitverkocht, Op nabestelling, Aanbieding and Pre-order
+ * read as one visual family. */
+.shop-grid .wc-block-components-product-sale-badge {
+	top: 8px !important;
+	right: 8px !important;
+	margin: 0 !important;
+}
+/* Out-of-stock & backorder badges: bottom-left of the image so they never
+ * collide with top-right Aanbieding / Pre-order flags even on narrow 2-up
+ * mobile cards, and sit right next to the title & price below. */
+.shop-grid .wc-block-product.outofstock .wc-block-components-product-image img {
+	opacity: 0.62;
+}
+.shop-grid .wc-block-product.outofstock .wc-block-components-product-image::before,
+.shop-grid .wc-block-product.onbackorder .wc-block-components-product-image::before {
+	position: absolute;
+	bottom: 8px;
+	left: 8px;
+	z-index: 3;
+	padding: 0.34em 0.65em;
+	border-radius: 6px;
+	font-family: var(--wp--preset--font-family--display);
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	line-height: 1.2;
+	pointer-events: none;
+}
+.shop-grid .wc-block-product.outofstock .wc-block-components-product-image::before {
+	content: "Uitverkocht";
+	background: var(--wp--preset--color--ink-soft);
+	color: var(--wp--preset--color--surface);
+}
+.shop-grid .wc-block-product.onbackorder .wc-block-components-product-image::before {
+	content: "Via nabestelling";
+	background: var(--wp--preset--color--base-soft);
+	color: var(--wp--preset--color--ink);
+	box-shadow: inset 0 0 0 1px var(--wp--preset--color--border);
+}
 .shop-grid .onsale.on-preorder {
 	position: absolute;
-	inset: 8px 8px auto auto;
+	inset: 20px 20px auto auto;
 	margin: 0;
 	z-index: 3;
 }
-/* Both at once (a discounted pre-order): the amber sale badge owns the top-right
- * corner, so drop the pre-order flag just below it instead of overlapping. */
 .shop-grid .wc-block-product:has(.wc-block-components-product-sale-badge) .onsale.on-preorder {
-	top: 2.6em;
-}
-/* Price reads as a soft-grey secondary detail so the product title and the
- * add-to-cart button lead the card. Shop grid only — the single-product page,
- * cart and related products keep the price in strong display ink (theme.json). */
-.shop-grid .wp-block-woocommerce-product-price,
-.shop-grid .wp-block-woocommerce-product-price .wc-block-components-product-price__value {
-	color: var(--wp--preset--color--ink-soft);
+	top: 3.15rem;
 }
 
-/* Reserve exactly two lines for the title so one-, two- or three-line
- * product names all occupy the same height — long titles are clamped
- * instead of stretching the card. */
+/* Reserve two crisp lines for the title so every row aligns cleanly. */
 .shop-grid .wp-block-post-title {
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
 	line-clamp: 2;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
+	font-size: 0.92rem !important;
 	line-height: 1.3;
-	height: 2.6em; /* exactly two lines — one-, two- or three-line names all match */
+	height: 2.6em;
+	margin-bottom: 0.65rem !important;
 }
-/* The title's inner link must inherit the clamp so long names truncate
- * instead of pushing the card taller. */
 .shop-grid .wp-block-post-title a {
 	display: inline;
 	overflow: hidden;
+	text-decoration: none;
 }
-/* Push the button to the bottom edge of the card and make it span the
- * full card width, compact (less vertical padding, single line). The flex
- * column lets the appended "Bekijk winkelwagen" link stack full-width
- * beneath the button once a product is added. */
-.shop-grid .wp-block-woocommerce-product-button {
-	margin-top: auto;
-	width: 100%;
+.shop-grid .wc-block-product:hover .wp-block-post-title a {
+	color: var(--wp--preset--color--magenta);
+}
+
+/* Bottom row: strong Display Ink price on the left + compact action button on
+ * the right. Eliminates the screaming wall of 16 full-width magenta bars while
+ * keeping one-click cart conversion front and center. */
+.shop-grid .product-card__footer {
+	margin-top: auto !important;
+	padding-top: 0.6rem;
+	min-height: 36px;
+	border-top: 1px solid var(--wp--preset--color--base-soft);
 	display: flex;
-	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	flex-wrap: nowrap;
+}
+.shop-grid .product-card__footer > * {
+	margin-block: 0 !important;
+}
+.shop-grid .wp-block-woocommerce-product-price {
+	min-width: 0;
+	text-align: left;
+}
+.shop-grid .wp-block-woocommerce-product-price,
+.shop-grid .wp-block-woocommerce-product-price .wc-block-components-product-price__value {
+	color: var(--wp--preset--color--ink);
+	font-family: var(--wp--preset--font-family--display);
+	font-weight: 700;
+	font-size: 1rem;
+	line-height: 1.15;
+}
+.shop-grid .wp-block-woocommerce-product-price del {
+	display: block;
+	color: var(--wp--preset--color--muted);
+	font-size: 0.76rem;
+	font-weight: 500;
+	line-height: 1.1;
+}
+.shop-grid .wp-block-woocommerce-product-price ins {
+	text-decoration: none;
+}
+
+/* Compact smart buy button container (right side of .product-card__footer). */
+.shop-grid .wp-block-woocommerce-product-button {
+	margin: 0 !important;
+	width: auto;
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0;
 }
 .shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button {
-	display: block;
-	width: 100%;
-	padding-top: 0.5rem;
-	padding-bottom: 0.5rem;
-	font-size: 0.8rem;
-	line-height: 1.2;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: auto;
+	margin: 0;
+	padding: 0.48rem 0.75rem;
+	border-radius: 8px;
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1.15;
 	white-space: nowrap;
 	text-align: center;
+	transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
-/* Button colour by state, keyed off WooCommerce's own button classes:
- *   – ajax add-to-cart  (.add_to_cart_button.ajax_add_to_cart) → solid magenta
- *     (the theme.json button default) — the primary buy action.
- *   – needs options     (.add_to_cart_button, no ajax) → cyan; the product
- *     links to its page to pick a variation or fill PPOM options, whether it's
- *     a variable product or a simple one with options ("Selecteer opties").
- *   – read more          (no .add_to_cart_button) → secondary OUTLINE ("Lees meer").
- *     Transparent fill with ink-soft border + text (meets WCAG AA contrast where
- *     muted fell short at ~3:1), filling solid on hover — quieter than the
- *     magenta/cyan buy actions, yet clearly interactive. */
-.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart) {
+
+/* 1. Direct ajax add-to-cart → compact solid magenta cart-plus icon button.
+ *    Keeps its accessible label text in the DOM while visually rendering a
+ *    crisp shopping-cart icon so 16 products stay scannable and 1-click ready. */
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart {
+	position: relative;
+	width: 40px;
+	height: 36px;
+	padding: 0;
+	overflow: hidden;
+	font-size: 0;
+	line-height: 0;
+	color: transparent;
+	background-color: var(--wp--preset--color--magenta);
+	border: 0;
+}
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart > span {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+	animation: none !important;
+}
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart::before {
+	content: "";
+	display: block;
+	width: 18px;
+	height: 18px;
+	background-color: var(--wp--preset--color--surface);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21.5 8H6.2'/%3E%3Cpath d='M13.5 4.5v5M11 7h5'/%3E%3C/svg%3E") center / contain no-repeat;
+	        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L21.5 8H6.2'/%3E%3Cpath d='M13.5 4.5v5M11 7h5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart:hover,
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart:focus-visible {
+	background-color: var(--wp--preset--color--magenta-dark);
+}
+/* Instant confirmation on the button itself once added (switches to cyan check).
+ * Covers both WooCommerce Interactivity API (un-hides sibling <span>) and
+ * classic .added class. */
+.shop-grid .wp-block-woocommerce-product-button:has(> span:not([hidden])) .wc-block-components-product-button__button.ajax_add_to_cart,
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart.added {
 	background-color: var(--wp--preset--color--cyan);
-	border-color: var(--wp--preset--color--cyan);
-	color: var(--wp--preset--color--surface);
 }
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button) {
+.shop-grid .wp-block-woocommerce-product-button:has(> span:not([hidden])) .wc-block-components-product-button__button.ajax_add_to_cart::before,
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart.added::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+	        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+/* Hide both WooCommerce's "Bekijk winkelwagen" link AND its wrapper <span> so
+ * revealing it never adds an empty flex box or shifts card height by a pixel. */
+.shop-grid .wp-block-woocommerce-product-button > span:has(.added_to_cart),
+.shop-grid .added_to_cart.wc_forward {
+	display: none !important;
+}
+
+/* 2. Options required (variable / PPOM) → clean dark outline pill ("Opties"),
+ *    avoiding color confusion with Workshops-cyan. */
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart) {
 	background-color: transparent;
-	/* Inset ring rather than a real border, so this outline button keeps the
-	 * exact same box size as the solid magenta/cyan buttons beside it (a real
-	 * 1.5px border would make "Lees meer" taller/wider than its neighbours). */
-	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink-soft);
-	color: var(--wp--preset--color--ink-soft);
+	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink);
+	color: var(--wp--preset--color--ink);
 }
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):hover,
-.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):focus-visible {
-	background-color: var(--wp--preset--color--ink-soft);
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart):hover,
+.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart):focus-visible {
+	background-color: var(--wp--preset--color--ink);
 	box-shadow: none;
 	color: var(--wp--preset--color--surface);
 }
 
-/* Added-to-cart state — for any product already in the cart, WooCommerce
- * appends a bare "Bekijk winkelwagen" link under the add-to-cart button.
- * Turn that stray underlined link into a full-width cyan-outline secondary
- * action tucked beneath the button, so the card stays tidy instead of
- * leaking an unstyled link into the grid gap. */
-.shop-grid .added_to_cart.wc_forward {
-	display: block;
-	width: 100%;
-	margin-top: 0.4rem;
-	padding: 0.5rem 0.75rem;
-	/* Inset ring (see the "Lees meer" button above): keeps this secondary link
-	 * the same box size as the primary button it sits beneath. */
-	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--cyan);
-	border-radius: 8px;
-	background: transparent;
-	color: var(--wp--preset--color--cyan);
-	font-family: var(--wp--preset--font-family--display);
-	font-size: 0.8rem;
-	line-height: 1.2;
-	text-align: center;
-	text-decoration: none;
-	white-space: nowrap;
-	transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+/* 3. Out-of-stock products: the "Uitverkocht" badge on the image already tells
+ *    the whole story — hide the footer button so it isn't repeated twice. The
+ *    card title & photo remain clickable for specs. */
+.shop-grid .wc-block-product.outofstock .wp-block-woocommerce-product-button {
+	display: none;
 }
-.shop-grid .added_to_cart.wc_forward::after {
-	content: " →";
+/* Non-purchasable in-stock fallback ("Bekijk") shares the clean dark outline. */
+.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button) {
+	background-color: transparent;
+	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink);
+	color: var(--wp--preset--color--ink);
 }
-.shop-grid .added_to_cart.wc_forward:hover,
-.shop-grid .added_to_cart.wc_forward:focus-visible {
-	background: var(--wp--preset--color--cyan);
+.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):hover,
+.shop-grid .wc-block-components-product-button__button:not(.add_to_cart_button):focus-visible {
+	background-color: var(--wp--preset--color--ink);
+	box-shadow: none;
 	color: var(--wp--preset--color--surface);
 }
-.shop-grid .added_to_cart.wc_forward:active {
-	transform: translateY(1px);
-}
 
-/* Pagination — cyan buttons with white text and roomy 44px tap targets. */
+/* Pagination — compact white outline pills matching the "Opties" buttons,
+ * with solid ink for the current page and on hover. */
 .shop-grid .wp-block-query-pagination {
-	gap: 0.5rem;
+	gap: 0.4rem;
 	margin-top: var(--wp--preset--spacing--50);
 }
 .shop-grid .wp-block-query-pagination-numbers {
 	display: flex;
-	gap: 0.5rem;
+	gap: 0.4rem;
 	align-items: center;
 }
 .shop-grid .wp-block-query-pagination .page-numbers,
@@ -2586,32 +2873,43 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	min-width: 2.25rem;
-	min-height: 2.25rem;
-	padding: 0.4rem 0.75rem;
-	border-radius: 8px;
-	background-color: var(--wp--preset--color--cyan);
-	color: var(--wp--preset--color--surface);
+	min-width: 2rem;
+	min-height: 2rem;
+	padding: 0.35rem 0.65rem;
+	border-radius: 7px;
+	background-color: var(--wp--preset--color--surface);
+	box-shadow: inset 0 0 0 1.5px var(--wp--preset--color--ink);
+	color: var(--wp--preset--color--ink);
 	font-family: var(--wp--preset--font-family--display);
+	font-size: 0.8rem;
+	font-weight: 600;
 	line-height: 1;
 	text-decoration: none;
-	transition: filter 0.15s ease;
+	transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 .shop-grid .wp-block-query-pagination a.page-numbers:hover,
+.shop-grid .wp-block-query-pagination a.page-numbers:focus-visible,
 .shop-grid a.wp-block-query-pagination-previous:hover,
-.shop-grid a.wp-block-query-pagination-next:hover {
-	filter: brightness(0.92);
+.shop-grid a.wp-block-query-pagination-previous:focus-visible,
+.shop-grid a.wp-block-query-pagination-next:hover,
+.shop-grid a.wp-block-query-pagination-next:focus-visible {
+	background-color: var(--wp--preset--color--ink);
+	box-shadow: none;
+	color: var(--wp--preset--color--surface);
 }
-/* Current page reads as selected in brand ink. */
+/* Current page reads as selected in solid brand ink. */
 .shop-grid .wp-block-query-pagination .page-numbers.current {
 	background-color: var(--wp--preset--color--ink);
+	box-shadow: none;
+	color: var(--wp--preset--color--surface);
 }
 /* The "…" gap is not a button. */
 .shop-grid .wp-block-query-pagination .page-numbers.dots {
 	min-width: 0;
-	padding: 0.5rem 0.25rem;
+	padding: 0.35rem 0.2rem;
 	background: transparent;
-	color: var(--wp--preset--color--ink-soft);
+	box-shadow: none;
+	color: var(--wp--preset--color--muted);
 }
 
 /* ------------------------------------------------------------------ *
@@ -2683,20 +2981,34 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
  * card + accent bar; the CTA is a secondary outline button so it never competes
  * with the primary, solid-magenta Add-to-Cart action.
  * ------------------------------------------------------------------ */
-.shop-intro { display: flow-root; }
+.shop-intro {
+	margin-bottom: var(--wp--preset--spacing--30);
+}
+.shop-intro__top {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+	gap: var(--wp--preset--spacing--30) var(--wp--preset--spacing--50);
+	align-items: end;
+}
+.shop-intro__top > * { margin-block-start: 0; }
 .shop-intro .shop-header,
-.shop-intro .shop-search-row { display: flow-root; }
-.shop-intro .shop-search-row { margin-top: var(--wp--preset--spacing--40); }
+.shop-intro .shop-search-row { display: block; margin-top: 0; }
+.shop-header .wp-block-query-title { margin: 0; }
+.shop-header .shop-subhead { margin: 0.25rem 0 0; }
+@media (max-width: 781px) {
+	.shop-intro__top {
+		grid-template-columns: 1fr;
+		gap: var(--wp--preset--spacing--30);
+	}
+}
 
 /* --- Category intro (product-category archive) ---
- * Category "Thumbnail" image + SEO description (markdown via Parsedown).
- * Long copy clamps to ~3 lines with a soft fade and a CSS-only "Lees meer"
- * chevron toggle (a visually-hidden checkbox drives the expanded state). */
-.category-intro { margin-block: 0; }
+ * Compact thumbnail + SEO description (markdown via Parsedown). */
+.category-intro { margin-top: var(--wp--preset--spacing--30); margin-bottom: 0; }
 .category-intro__inner.has-image {
 	display: grid;
-	grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-	gap: var(--wp--preset--spacing--50);
+	grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--40);
 	align-items: start;
 }
 .category-intro__img {
@@ -2872,7 +3184,15 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
  * sits above the grid with the "x resultaten" count on the left and the
  * sorting <select> on the right.
  * ------------------------------------------------------------------ */
-.shop-toolbar { margin-bottom: var(--wp--preset--spacing--40); }
+.shop-toolbar {
+	margin-top: var(--wp--preset--spacing--20);
+	margin-bottom: var(--wp--preset--spacing--40);
+	padding-bottom: var(--wp--preset--spacing--30);
+	border-bottom: 1px solid var(--wp--preset--color--border);
+}
+.shop-toolbar:not(:has(.woocommerce-result-count, select)) {
+	display: none;
+}
 /* Result-count line reads as a quiet caption next to the sorting control. */
 .shop-toolbar .wc-block-product-results-count,
 .shop-toolbar .woocommerce-result-count {
@@ -3327,14 +3647,16 @@ object {
 		min-height: 44px;
 	}
 
-	/* Productraster: de bewust compacte knop (In winkelwagen / Selecteer
-	 * opties / Lees meer) groeit op mobiel mee naar een volwaardig 48px
-	 * tik-doel — de kaart is dan tweekoloms, dus daar is ruimte voor. */
-	.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button,
-	.shop-grid .added_to_cart.wc_forward {
-		min-height: 48px;
-		padding-top: 0.7rem;
-		padding-bottom: 0.7rem;
+	/* Productraster: compacte actieknop naast de prijs blijft op mobiel een
+	 * comfortabel 44px tik-doel zonder de 2-koloms kaart uit zijn voegen te
+	 * trekken. */
+	.shop-grid .wc-block-components-product-button__button.add_to_cart_button.ajax_add_to_cart {
+		width: 44px;
+		height: 40px;
+	}
+	.shop-grid .wc-block-components-product-button__button.add_to_cart_button:not(.ajax_add_to_cart) {
+		min-height: 40px;
+		padding: 0.45rem 0.7rem;
 	}
 }
 
@@ -3438,9 +3760,6 @@ object {
 	}
 	.wc-block-components-product-name {
 		font-size: 1rem !important;
-	}
-	.shop-grid .wp-block-woocommerce-product-button .wc-block-components-product-button__button {
-		font-size: 0.9rem;
 	}
 }
 
