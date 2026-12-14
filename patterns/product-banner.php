@@ -42,7 +42,7 @@ foreach ( $spotlights as $product ) :
 		$eyebrow = $terms[0]->name;
 	}
 	?>
-	<a class="spotlight-card spotlight-card--amber" href="<?php echo esc_url( $permalink ); ?>">
+	<a class="spotlight-card spotlight-card--magenta" href="<?php echo esc_url( $permalink ); ?>">
 		<span class="spotlight-card__media"><?php echo wp_kses_post( $image ); ?></span>
 		<span class="spotlight-card__body">
 			<?php if ( '' !== $eyebrow ) : ?>

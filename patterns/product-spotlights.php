@@ -47,7 +47,7 @@ foreach ( $terms as $term ) :
 	}
 	$count     = number_format_i18n( (int) $term->count );
 	$is_active = ( (int) $term->term_id === $active_top_id );
-	$classes   = 'cat-chip cat-chip--amber' . ( $is_active ? ' is-active' : '' );
+	$classes   = 'cat-chip cat-chip--magenta' . ( $is_active ? ' is-active' : '' );
 	?>
 	<a class="<?php echo esc_attr( $classes ); ?>"<?php echo $is_active ? ' aria-current="page"' : ''; ?> href="<?php echo esc_url( $link ); ?>"><span class="cat-chip__name"><?php echo esc_html( $term->name ); ?></span> <span class="cat-chip__count"><?php echo esc_html( $count ); ?></span></a>
 <?php endforeach; ?>

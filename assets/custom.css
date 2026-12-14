@@ -956,7 +956,7 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	font-weight: 500;
 	letter-spacing: 2px;
 	text-transform: uppercase;
-	color: var(--wp--preset--color--amber);
+	color: var(--wp--preset--color--magenta);
 }
 .spotlights {
 	display: grid;
@@ -970,7 +970,7 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	.spotlight-card__media { flex-basis: 64px; width: 64px; height: 64px; }
 }
 .spotlight-card {
-	--spot-accent: var(--wp--preset--color--amber);
+	--spot-accent: var(--wp--preset--color--magenta);
 	display: flex;
 	flex-direction: row;
 	align-items: center;
@@ -1100,7 +1100,7 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	gap: 0.55rem;
 }
 .cat-chip {
-	--chip-accent: var(--wp--preset--color--amber);
+	--chip-accent: var(--wp--preset--color--magenta);
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45rem;
@@ -2508,6 +2508,21 @@ body:has(.site-popup-pill:not([hidden])) .site-footer {
 .shop-filters .wc-block-product-filter-checkbox-list__label:hover,
 .shop-filters li:has(input:checked) .wc-block-product-filter-checkbox-list__text {
 	color: var(--wp--preset--color--magenta);
+}
+/* Kleurbolletjes in het Kleur-filter (background-waarde wordt per term
+ * geprint door threeducation_output_color_swatch_css() in functions.php). */
+.shop-filters .wc-block-product-filter-checkbox-list__text {
+	display: inline-flex;
+	align-items: center;
+}
+.shop-filters .wc-block-product-filter-checkbox-list__text::before {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	margin-right: 0.45rem;
+	border-radius: 50%;
+	flex: 0 0 auto;
+	box-shadow: inset 0 0 0 1px rgba(20, 21, 26, 0.22);
 }
 .shop-filters .wc-block-product-filter-clear-button {
 	color: var(--wp--preset--color--magenta);

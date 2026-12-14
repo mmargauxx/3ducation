@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.68' );
+	define( 'THREEDUCATION_VERSION', '0.18.69' );
 }
 
 /**
@@ -4366,3 +4366,235 @@ function threeducation_wc_page_url( $page ) {
 
 	return $url ? $url : home_url( '/' );
 }
+
+/* -------------------------------------------------------------------------
+ * Kleurvlakjes in de filter-zijbalk (Producten -> Attributen -> Kleur)
+ *
+ * Voegt een kleurkiezer toe bij elke term van het attribuut "Kleur" (pa_kleur)
+ * en toont de bijhorende kleurbolletjes automatisch in WooCommerce's eigen
+ * filter-zijbalk (desktop én mobiele overlay, incl. "Meer tonen"), zonder
+ * extra plugin of front-end JavaScript. Bekende kleurnamen krijgen meteen een
+ * standaardkleur; onbekende termen (zoals "basis pakket") blijven zonder bolletje.
+ * ---------------------------------------------------------------------- */
+
+/** Zoek de attribuutnaam (bv. 'kleur') van het kleur-attribuut op. */
+function threeducation_color_attribute_name() {
+	if ( ! function_exists( 'wc_get_attribute_taxonomies' ) ) {
+		return '';
+	}
+	$candidates = array( 'kleur', 'color', 'colour' );
+	foreach ( wc_get_attribute_taxonomies() as $tax ) {
+		$name  = strtolower( $tax->attribute_name );
+		$label = strtolower( trim( $tax->attribute_label ) );
+		if ( in_array( $name, $candidates, true ) || 'kleur' === $label ) {
+			return $tax->attribute_name;
+		}
+	}
+	return '';
+}
+
+/**
+ * Standaardkleuren (CSS background-waarde) per slug voor bestaande kleuren.
+ * Een handmatig gekozen hex-kleur in wp-admin heeft altijd voorrang.
+ *
+ * @return array<string,string>
+ */
+function threeducation_color_swatch_defaults() {
+	return array(
+		'wit'              => '#ffffff',
+		'zwart'            => '#18191f',
+		'grijs'            => '#8a8d99',
+		'zilver'           => 'linear-gradient(135deg, #e5e7eb 0%, #9ca3af 55%, #f3f4f6 100%)',
+		'beige'            => '#dcc9a6',
+		'bruin'            => '#7a4b2a',
+		'brons'            => 'linear-gradient(135deg, #c68b59 0%, #7d4e24 60%, #d9a06c 100%)',
+		'koper'            => 'linear-gradient(135deg, #d97a4a 0%, #9b4722 60%, #e6956a 100%)',
+		'goud'             => 'linear-gradient(135deg, #f3d27a 0%, #b8860b 60%, #f7e3a1 100%)',
+		'geel'             => '#f5c518',
+		'oranje'           => '#f77f00',
+		'rood'             => '#dc2626',
+		'roze'             => '#ec4899',
+		'magenta'          => '#e6186c',
+		'paars'            => '#7c3aed',
+		'blauw'            => '#2563eb',
+		'lichtblauw'       => '#38bdf8',
+		'donkerblauw'      => '#1e3a8a',
+		'turquoise'        => '#0fb1bf',
+		'cyaan'            => '#0fb1bf',
+		'groen'            => '#16a34a',
+		'lichtgroen'       => '#84cc16',
+		'donkergroen'      => '#166534',
+		'multicolor'       => 'conic-gradient(#e6186c, #f7941e, #f5c518, #16a34a, #0fb1bf, #7c3aed, #e6186c)',
+		'regenboog'        => 'conic-gradient(#e6186c, #f7941e, #f5c518, #16a34a, #0fb1bf, #7c3aed, #e6186c)',
+		'rainbow'          => 'conic-gradient(#e6186c, #f7941e, #f5c518, #16a34a, #0fb1bf, #7c3aed, #e6186c)',
+		'transparant'      => 'repeating-conic-gradient(#d4d4d8 0% 25%, #ffffff 0% 50%) 50% / 8px 8px',
+		'doorzichtig'      => 'repeating-conic-gradient(#d4d4d8 0% 25%, #ffffff 0% 50%) 50% / 8px 8px',
+		'glow-in-the-dark' => 'radial-gradient(circle, #bef264 0%, #4ade80 100%)',
+	);
+}
+
+/** Los de CSS background-waarde voor één kleurterm op (opgeslagen hex of standaard). */
+function threeducation_resolve_color_swatch( WP_Term $term ) {
+	$saved = sanitize_hex_color( (string) get_term_meta( $term->term_id, '_3du_swatch_color', true ) );
+	if ( $saved ) {
+		return $saved;
+	}
+	$defaults = threeducation_color_swatch_defaults();
+	$slug     = strtolower( $term->slug );
+	return isset( $defaults[ $slug ] ) ? $defaults[ $slug ] : '';
+}
+
+/** Registreer het kleurkiezer-veld en de voorbeeldkolom voor het kleur-attribuut in wp-admin. */
+function threeducation_register_color_swatch_admin_hooks() {
+	$attr_name = threeducation_color_attribute_name();
+	if ( '' === $attr_name ) {
+		return;
+	}
+	$taxonomy = wc_attribute_taxonomy_name( $attr_name );
+	if ( ! taxonomy_exists( $taxonomy ) ) {
+		return;
+	}
+
+	add_action( "{$taxonomy}_add_form_fields", 'threeducation_color_swatch_add_field' );
+	add_action( "{$taxonomy}_edit_form_fields", 'threeducation_color_swatch_edit_field', 10, 2 );
+	add_action( "created_{$taxonomy}", 'threeducation_color_swatch_save_field' );
+	add_action( "edited_{$taxonomy}", 'threeducation_color_swatch_save_field' );
+	add_filter( "manage_edit-{$taxonomy}_columns", 'threeducation_color_swatch_admin_column' );
+	add_filter( "manage_{$taxonomy}_custom_column", 'threeducation_color_swatch_admin_column_content', 10, 3 );
+}
+add_action( 'admin_init', 'threeducation_register_color_swatch_admin_hooks' );
+
+/** Veld bij "Nieuwe kleur toevoegen". */
+function threeducation_color_swatch_add_field() {
+	wp_nonce_field( 'threeducation_save_swatch', 'threeducation_swatch_nonce' );
+	?>
+	<div class="form-field">
+		<label for="threeducation-swatch-hex"><?php echo esc_html__( 'Kleurvlakje (filter-zijbalk)', '3ducation' ); ?></label>
+		<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+			<input type="color" id="threeducation-swatch-picker" value="#e6186c" style="width:42px;height:32px;padding:2px;cursor:pointer;" oninput="document.getElementById('threeducation-swatch-hex').value=this.value;">
+			<input type="text" id="threeducation-swatch-hex" name="threeducation_swatch_color" value="" placeholder="#rrggbb" style="width:110px;" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){document.getElementById('threeducation-swatch-picker').value=this.value;}">
+			<button type="button" class="button" onclick="document.getElementById('threeducation-swatch-hex').value='';"><?php echo esc_html__( 'Leeg / standaard', '3ducation' ); ?></button>
+		</div>
+		<p class="description"><?php echo esc_html__( 'Laat leeg om de automatische kleur (voor standaardkleuren) te gebruiken, of kies zelf een kleur.', '3ducation' ); ?></p>
+	</div>
+	<?php
+}
+
+/** Veld bij "Kleur bewerken". */
+function threeducation_color_swatch_edit_field( $term ) {
+	$saved   = sanitize_hex_color( (string) get_term_meta( $term->term_id, '_3du_swatch_color', true ) );
+	$preview = $saved ? $saved : threeducation_resolve_color_swatch( $term );
+	$picker  = ( $saved && preg_match( '/^#[0-9a-fA-F]{6}$/', $saved ) ) ? $saved : ( preg_match( '/^#[0-9a-fA-F]{6}$/', $preview ) ? $preview : '#e6186c' );
+	wp_nonce_field( 'threeducation_save_swatch', 'threeducation_swatch_nonce' );
+	?>
+	<tr class="form-field">
+		<th scope="row"><label for="threeducation-swatch-hex"><?php echo esc_html__( 'Kleurvlakje (filter-zijbalk)', '3ducation' ); ?></label></th>
+		<td>
+			<div style="display:flex;align-items:center;gap:8px;">
+				<input type="color" id="threeducation-swatch-picker" value="<?php echo esc_attr( $picker ); ?>" style="width:42px;height:32px;padding:2px;cursor:pointer;" oninput="document.getElementById('threeducation-swatch-hex').value=this.value;">
+				<input type="text" id="threeducation-swatch-hex" name="threeducation_swatch_color" value="<?php echo esc_attr( $saved ); ?>" placeholder="#rrggbb" style="width:110px;" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){document.getElementById('threeducation-swatch-picker').value=this.value;}">
+				<button type="button" class="button" onclick="document.getElementById('threeducation-swatch-hex').value='';"><?php echo esc_html__( 'Leeg / standaard', '3ducation' ); ?></button>
+			</div>
+			<p class="description"><?php echo esc_html__( 'Kies een kleur voor het bolletje in de webshop-zijbalk. Laat leeg voor de standaardkleur (of geen bolletje bij niet-kleuren).', '3ducation' ); ?></p>
+		</td>
+	</tr>
+	<?php
+}
+
+/** Sla het gekozen kleurvlakje op. */
+function threeducation_color_swatch_save_field( $term_id ) {
+	if ( ! isset( $_POST['threeducation_swatch_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['threeducation_swatch_nonce'] ) ), 'threeducation_save_swatch' ) ) {
+		return;
+	}
+	if ( ! current_user_can( 'manage_product_terms' ) ) {
+		return;
+	}
+	$raw   = isset( $_POST['threeducation_swatch_color'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['threeducation_swatch_color'] ) ) ) : '';
+	$color = sanitize_hex_color( $raw );
+	if ( $color ) {
+		update_term_meta( $term_id, '_3du_swatch_color', $color );
+	} else {
+		delete_term_meta( $term_id, '_3du_swatch_color' );
+	}
+}
+
+/** Toon een kleine kleurstip-kolom in het overzicht van Kleur-termen. */
+function threeducation_color_swatch_admin_column( $columns ) {
+	$new = array();
+	foreach ( $columns as $key => $label ) {
+		$new[ $key ] = $label;
+		if ( 'name' === $key ) {
+			$new['swatch'] = __( 'Kleur', '3ducation' );
+		}
+	}
+	return $new;
+}
+
+function threeducation_color_swatch_admin_column_content( $content, $column, $term_id ) {
+	if ( 'swatch' !== $column ) {
+		return $content;
+	}
+	$attr_name = threeducation_color_attribute_name();
+	if ( '' === $attr_name ) {
+		return $content;
+	}
+	$term = get_term( $term_id, wc_attribute_taxonomy_name( $attr_name ) );
+	if ( ! $term instanceof WP_Term || is_wp_error( $term ) ) {
+		return $content;
+	}
+	$bg = threeducation_resolve_color_swatch( $term );
+	if ( '' === $bg ) {
+		return '<span style="color:#8a8d99;">—</span>';
+	}
+	return '<span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:' . esc_attr( $bg ) . ';box-shadow:inset 0 0 0 1px rgba(20,21,26,0.22);vertical-align:middle;"></span>';
+}
+
+/**
+ * Print dynamische CSS-regels voor elk kleurbolletje in de filter-zijbalk.
+ * Werkt zowel voor server-rendered items als dynamisch via WooCommerce's
+ * Interactivity API ("Meer tonen", filteren en de mobiele filter-overlay).
+ */
+function threeducation_output_color_swatch_css() {
+	if ( ! function_exists( 'is_woocommerce' ) || ! ( is_shop() || is_product_taxonomy() || is_search() ) ) {
+		return;
+	}
+	$attr_name = threeducation_color_attribute_name();
+	if ( '' === $attr_name ) {
+		return;
+	}
+	$taxonomy = wc_attribute_taxonomy_name( $attr_name );
+	if ( ! taxonomy_exists( $taxonomy ) ) {
+		return;
+	}
+	$terms = get_terms(
+		array(
+			'taxonomy'   => $taxonomy,
+			'hide_empty' => false,
+		)
+	);
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
+		return;
+	}
+
+	$safe_attr = preg_replace( '/[^a-z0-9_-]/i', '', $attr_name );
+	$rules     = array();
+	foreach ( $terms as $term ) {
+		$bg = threeducation_resolve_color_swatch( $term );
+		if ( '' === $bg ) {
+			continue;
+		}
+		$safe_slug = preg_replace( '/[^a-z0-9_-]/i', '', $term->slug );
+		if ( '' === $safe_slug ) {
+			continue;
+		}
+		$for     = 'attribute/' . $safe_attr . '-' . $safe_slug;
+		$rules[] = '.shop-filters label[for="' . $for . '"] .wc-block-product-filter-checkbox-list__text::before{content:"";background:' . $bg . ';}';
+	}
+
+	if ( empty( $rules ) ) {
+		return;
+	}
+
+	echo "<style id=\"3ducation-color-swatches\">\n" . implode( "\n", $rules ) . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- slugs zijn geschoond en bg komt uit sanitize_hex_color of vaste defaults.
+}
+add_action( 'wp_head', 'threeducation_output_color_swatch_css', 30 );
