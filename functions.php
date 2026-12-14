@@ -14,8 +14,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.69' );
+	define( 'THREEDUCATION_VERSION', '0.18.70' );
 }
+
+/**
+ * Leeg bij elke nieuwe themaversie automatisch de WordPress-cache en
+ * WP Super Cache, zodat een FTP-upload nooit oude gecachete HTML combineert
+ * met de nieuwe custom.css.
+ */
+function threeducation_flush_caches_on_version_change() {
+	if ( wp_installing() ) {
+		return;
+	}
+	$stored = get_option( 'threeducation_deployed_version', '' );
+	if ( THREEDUCATION_VERSION === $stored ) {
+		return;
+	}
+	update_option( 'threeducation_deployed_version', THREEDUCATION_VERSION, true );
+
+	if ( function_exists( 'wp_clean_themes_cache' ) ) {
+		wp_clean_themes_cache();
+	}
+	wp_cache_flush();
+
+	// WP Super Cache: verwijder alle statische HTML-cachebestanden.
+	if ( function_exists( 'wp_cache_clear_cache' ) ) {
+		wp_cache_clear_cache();
+	}
+}
+add_action( 'init', 'threeducation_flush_caches_on_version_change', 20 );
 
 /**
  * Theme setup.
