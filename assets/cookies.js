@@ -83,6 +83,15 @@
 
 	/* ---- consent doorgeven --------------------------------------- */
 
+	function updateClarityConsent( g ) {
+		if ( 'function' === typeof window.clarity ) {
+			window.clarity( 'consentv2', {
+				ad_Storage: g.marketing ? 'granted' : 'denied',
+				analytics_Storage: g.statistics ? 'granted' : 'denied'
+			} );
+		}
+	}
+
 	function updateConsentMode( g ) {
 		window.dataLayer = window.dataLayer || [];
 		function gtag() {
@@ -94,6 +103,7 @@
 			ad_user_data: g.marketing ? 'granted' : 'denied',
 			ad_personalization: g.marketing ? 'granted' : 'denied'
 		} );
+		updateClarityConsent( g );
 	}
 
 	function announce( g ) {
@@ -184,7 +194,9 @@
 			return -1 === deferred.indexOf( old );
 		} );
 		runQueue( normal, function () {
-			runQueue( deferred, function () {} );
+			runQueue( deferred, function () {
+				updateClarityConsent( g );
+			} );
 		} );
 	}
 

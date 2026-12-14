@@ -52,11 +52,11 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:table -->
-<figure class="wp-block-table"><table><thead><tr><th>Naam</th><th>Dienst</th><th>Doel</th><th>Bewaartermijn</th></tr></thead><tbody><tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics 4 (Google Ireland Ltd.)</td><td>Onderscheidt bezoekers en sessies voor bezoekersstatistieken.</td><td>2 jaar</td></tr><tr><td><code>tk_ai</code>, <code>tk_qs</code>, <code>tk_or</code>, <code>tk_lr</code>, <code>tk_r3d</code></td><td>Jetpack Stats en WooCommerce Analytics (Automattic Inc.)</td><td>Bezoekersstatistieken en winkelgedrag (bekeken producten, winkelmandje, aankopen), en via welke site je binnenkwam.</td><td>Tot 1 jaar / sessie</td></tr><tr><td><code>sbjs_*</code></td><td>WooCommerce (herkomst van bestellingen)</td><td>Onthoudt via welke bron (zoekmachine, link, campagne) je op de site kwam, zodat we weten waar een bestelling vandaan komt.</td><td>Sessie</td></tr></tbody></table></figure>
+<figure class="wp-block-table"><table><thead><tr><th>Naam</th><th>Dienst</th><th>Doel</th><th>Bewaartermijn</th></tr></thead><tbody><tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics 4 (Google Ireland Ltd.)</td><td>Onderscheidt bezoekers en sessies voor bezoekersstatistieken.</td><td>2 jaar</td></tr><tr><td><code>_clck</code>, <code>_clsk</code></td><td>Microsoft Clarity (Microsoft Ireland Operations Ltd. / Microsoft Corp.)</td><td>Registreert geanonimiseerd klik-, scroll- en navigatiegedrag (heatmaps en sessie-opnames, met invulvelden gemaskeerd) om de webshop te verbeteren.</td><td>1 jaar / 1 dag</td></tr><tr><td><code>tk_ai</code>, <code>tk_qs</code>, <code>tk_or</code>, <code>tk_lr</code>, <code>tk_r3d</code></td><td>Jetpack Stats en WooCommerce Analytics (Automattic Inc.)</td><td>Bezoekersstatistieken en winkelgedrag (bekeken producten, winkelmandje, aankopen), en via welke site je binnenkwam.</td><td>Tot 1 jaar / sessie</td></tr><tr><td><code>sbjs_*</code></td><td>WooCommerce (herkomst van bestellingen)</td><td>Onthoudt via welke bron (zoekmachine, link, campagne) je op de site kwam, zodat we weten waar een bestelling vandaan komt.</td><td>Sessie</td></tr></tbody></table></figure>
 <!-- /wp:table -->
 
 <!-- wp:paragraph -->
-<p>Google en Automattic verwerken deze gegevens deels in de Verenigde Staten. Beide zijn gecertificeerd onder het EU-VS Data Privacy Framework. Meer info: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a> en <a href="https://automattic.com/privacy/" target="_blank" rel="noopener">privacybeleid van Automattic</a>.</p>
+<p>Google, Microsoft en Automattic verwerken deze gegevens deels in de Verenigde Staten. Alle drie zijn gecertificeerd onder het EU-VS Data Privacy Framework. Meer info: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacybeleid van Google</a>, <a href="https://privacy.microsoft.com/nl-nl/privacystatement" target="_blank" rel="noopener">privacyverklaring van Microsoft</a> en <a href="https://automattic.com/privacy/" target="_blank" rel="noopener">privacybeleid van Automattic</a>.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
@@ -84,5 +84,5 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"fontSize":"small"} -->
-<p class="has-small-font-size">Laatst bijgewerkt: september 2026.</p>
+<p class="has-small-font-size">Laatst bijgewerkt: december 2026.</p>
 <!-- /wp:paragraph -->

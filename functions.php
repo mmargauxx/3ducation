@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.65' );
+	define( 'THREEDUCATION_VERSION', '0.18.66' );
 }
 
 /**
@@ -589,6 +589,7 @@ function threeducation_cookies_defaults() {
 		'statistics'  => 1,
 		'marketing'   => 0,
 		'revision'    => 1,
+		'clarity_id'  => 'zsx9mtqp4i',
 	);
 }
 
@@ -605,6 +606,7 @@ function threeducation_cookies_settings() {
 	$o['marketing']   = empty( $o['marketing'] ) ? 0 : 1;
 	$o['revision']    = max( 1, (int) $o['revision'] );
 	$o['policy_page'] = (int) $o['policy_page'];
+	$o['clarity_id']  = preg_replace( '/[^a-zA-Z0-9_-]/', '', (string) $o['clarity_id'] );
 	$o['active']      = (bool) $o['enabled'];
 	$o['id']          = substr( md5( 'v1|' . $o['revision'] . '|' . $o['statistics'] . '|' . $o['marketing'] ), 0, 8 );
 
@@ -641,9 +643,12 @@ function threeducation_cookies_categories() {
 		),
 	);
 	if ( $s['statistics'] ) {
+		$stats_desc         = '' !== $s['clarity_id']
+			? __( 'Geven ons inzicht in hoe bezoekers de site gebruiken (Google Analytics, Microsoft Clarity, Jetpack-statistieken en de herkomst van bestellingen). Zo zien we welke pagina’s en producten werken en wat beter kan.', '3ducation' )
+			: __( 'Geven ons inzicht in hoe bezoekers de site gebruiken (Google Analytics, Jetpack-statistieken en de herkomst van bestellingen). Zo zien we welke pagina’s en producten werken en wat beter kan.', '3ducation' );
 		$cats['statistics'] = array(
 			'label'       => __( 'Statistieken', '3ducation' ),
-			'description' => __( 'Geven ons inzicht in hoe bezoekers de site gebruiken (Google Analytics, Jetpack-statistieken en de herkomst van bestellingen). Zo zien we welke pagina’s en producten werken en wat beter kan.', '3ducation' ),
+			'description' => $stats_desc,
 			'locked'      => false,
 		);
 	}
@@ -676,6 +681,7 @@ function threeducation_cookies_blocklist() {
 				'woocommerce-analytics-client',    // Jetpack WooCommerce Analytics.
 				'/sourcebuster/',                  // WooCommerce order attribution (sbjs_*-cookies).
 				'/order-attribution',
+				'clarity.ms',                      // Microsoft Clarity.
 			),
 			'inline' => array(
 				'MonsterInsights',
@@ -685,6 +691,7 @@ function threeducation_cookies_blocklist() {
 				'_stq',
 				'wcAnalytics',
 				'wc_order_attribution',
+				'"clarity"',
 			),
 		),
 		'marketing'  => array(
@@ -694,7 +701,6 @@ function threeducation_cookies_blocklist() {
 				'googlesyndication.com',
 				'doubleclick.net',
 				'static.hotjar.com',
-				'clarity.ms',
 				'analytics.tiktok.com',
 				'snap.licdn.com',
 				'ct.pinterest.com',
@@ -704,7 +710,6 @@ function threeducation_cookies_blocklist() {
 				'fbq(',
 				'connect.facebook.net',
 				'static.hotjar.com',
-				'"clarity"',
 				'ttq.load',
 				'pintrk(',
 				'_linkedin_partner_id',
@@ -829,6 +834,29 @@ function threeducation_cookies_consent_mode() {
 }
 add_action( 'wp_head', 'threeducation_cookies_consent_mode', 0 );
 
+/**
+ * Microsoft Clarity: alleen laden wanneer een project-ID ingevuld is, niet
+ * voor ingelogde beheerders. Met actieve cookiebanner geblokkeerd tot de
+ * bezoeker toestemt met Statistieken; cookies.js stuurt daarna ook Consent v2.
+ */
+function threeducation_cookies_render_clarity() {
+	if ( is_admin() || is_customize_preview() || current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$s = threeducation_cookies_settings();
+	if ( '' === $s['clarity_id'] ) {
+		return;
+	}
+	if ( $s['active'] && ! $s['statistics'] ) {
+		return;
+	}
+	$attrs = $s['active'] ? ' type="text/plain" data-3du-consent="statistics"' : '';
+	?>
+	<script<?php echo $attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute string. ?>>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",<?php echo wp_json_encode( $s['clarity_id'] ); ?>);</script>
+	<?php
+}
+add_action( 'wp_head', 'threeducation_cookies_render_clarity', 20 );
+
 /** De <dialog> zelf, onderaan de pagina. Gesloten tot cookies.js beslist. */
 function threeducation_render_cookie_banner() {
 	$s = threeducation_cookies_settings();
@@ -920,6 +948,7 @@ function threeducation_cookies_sanitize( $input ) {
 		'statistics'  => empty( $input['statistics'] ) ? 0 : 1,
 		'marketing'   => empty( $input['marketing'] ) ? 0 : 1,
 		'revision'    => max( 1, (int) ( $input['revision'] ?? 1 ) ),
+		'clarity_id'  => preg_replace( '/[^a-zA-Z0-9_-]/', '', (string) ( $input['clarity_id'] ?? '' ) ),
 	);
 }
 
@@ -1012,6 +1041,13 @@ function threeducation_cookies_render_admin_page() {
 					</td>
 				</tr>
 				<tr>
+					<th scope="row"><label for="tdc-clarity-id"><?php echo esc_html__( 'Microsoft Clarity project-ID', '3ducation' ); ?></label></th>
+					<td>
+						<input type="text" id="tdc-clarity-id" name="threeducation_cookies[clarity_id]" value="<?php echo esc_attr( $s['clarity_id'] ); ?>" class="regular-text code" placeholder="bv. abc123def4" />
+						<p class="description"><?php echo esc_html__( 'Optioneel. Vul je project-ID uit Microsoft Clarity (Instellingen → Overzicht) in om Clarity te laden onder Statistieken, pas na toestemming. Leeg laten = uit. Wordt niet geladen voor ingelogde beheerders (test in een privévenster).', '3ducation' ); ?></p>
+					</td>
+				</tr>
+				<tr>
 					<th scope="row"><label for="tdc-revision"><?php echo esc_html__( 'Revisie van de toestemming', '3ducation' ); ?></label></th>
 					<td>
 						<input type="number" id="tdc-revision" name="threeducation_cookies[revision]" value="<?php echo esc_attr( $s['revision'] ); ?>" min="1" step="1" class="small-text" />
@@ -1025,8 +1061,8 @@ function threeducation_cookies_render_admin_page() {
 		<h2><?php echo esc_html__( 'Wat wordt geblokkeerd?', '3ducation' ); ?></h2>
 		<p><?php echo esc_html__( 'Herkend op de pagina en tegengehouden tot de bezoeker toestemt:', '3ducation' ); ?></p>
 		<ul style="list-style:disc;padding-left:1.4em;">
-			<li><?php echo esc_html__( 'Statistieken: Google Analytics / Google Tag Manager (MonsterInsights), Jetpack Stats, Jetpack WooCommerce Analytics, WooCommerce herkomst van bestellingen (sourcebuster).', '3ducation' ); ?></li>
-			<li><?php echo esc_html__( 'Marketing: Meta-pixel, Google Ads, Hotjar, Microsoft Clarity, TikTok, LinkedIn, Pinterest.', '3ducation' ); ?></li>
+			<li><?php echo esc_html__( 'Statistieken: Google Analytics / Google Tag Manager (MonsterInsights), Microsoft Clarity, Jetpack Stats, Jetpack WooCommerce Analytics, WooCommerce herkomst van bestellingen (sourcebuster).', '3ducation' ); ?></li>
+			<li><?php echo esc_html__( 'Marketing: Meta-pixel, Google Ads, Hotjar, TikTok, LinkedIn, Pinterest.', '3ducation' ); ?></li>
 		</ul>
 		<p class="description"><?php echo esc_html__( 'Komt er een andere tool bij, laat het dan weten: de herkenningslijst staat in het thema (filter threeducation_cookies_blocklist).', '3ducation' ); ?></p>
 	</div>
