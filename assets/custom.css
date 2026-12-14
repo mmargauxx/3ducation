@@ -1360,10 +1360,25 @@ body:has(.cookie-consent[open]) .site-popup-pill {
 	mask: var(--stock-icon) center / contain no-repeat;
 }
 .single-product p.stock.in-stock { --stock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 2.8 2.8L16 10'/%3E%3C/svg%3E"); }
-.single-product p.stock.available-on-backorder { --stock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.single-product p.stock.in-stock:not(.available-on-backorder):not(.is-preorder) {
+	background: #e7f8f0;
+	border-color: #96d4bb;
+	color: #0a7a5e !important;
+}
+.single-product p.stock.available-on-backorder,
+.single-product p.stock.is-preorder { --stock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
 .single-product p.stock.out-of-stock {
 	--stock-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E");
 	color: var(--wp--preset--color--ink-soft) !important;
+}
+.single-product p.stock:has(+ .stock-note) {
+	margin-block-end: 0.45em;
+}
+.single-product p.stock-note {
+	margin: 0 0 var(--wp--preset--spacing--20);
+	color: var(--wp--preset--color--ink-soft);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.45;
 }
 
 /* ------------------------------------------------------------------ *

@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'THREEDUCATION_VERSION' ) ) {
-	define( 'THREEDUCATION_VERSION', '0.18.66' );
+	define( 'THREEDUCATION_VERSION', '0.18.67' );
 }
 
 /**
@@ -2053,6 +2053,32 @@ function threeducation_inject_preorder_badge_in_gallery( $content, $block ) {
 	);
 }
 add_filter( 'render_block', 'threeducation_inject_preorder_badge_in_gallery', 10, 2 );
+
+/**
+ * Mark pre-order stock lines with an explicit class so CSS keeps them neutral
+ * grey (like backorders) instead of green "in stock". The Pre-Orders plugin
+ * rewrites the availability text while keeping WooCommerce's "in-stock" class.
+ */
+function threeducation_preorder_stock_class( $class, $product ) {
+	if ( $product instanceof WC_Product && 'yes' === $product->get_meta( '_is_pre_order', true ) ) {
+		return trim( $class . ' is-preorder' );
+	}
+	return $class;
+}
+add_filter( 'woocommerce_get_availability_class', 'threeducation_preorder_stock_class', 20, 2 );
+
+/**
+ * Add a short explanatory line under the "Beschikbaar via nabestelling" stock
+ * pill on the product page (works for simple products and variations).
+ */
+function threeducation_backorder_stock_note( $html, $product ) {
+	if ( '' === $html || false === strpos( $html, 'available-on-backorder' ) ) {
+		return $html;
+	}
+	$note = '<p class="stock-note">' . esc_html__( 'Dit product wordt besteld bij de leverancier.', '3ducation' ) . '</p>';
+	return $html . $note;
+}
+add_filter( 'woocommerce_get_stock_html', 'threeducation_backorder_stock_note', 20, 2 );
 
 /* ------------------------------------------------------------------ *
  * Product visibility window — show a product only between two dates
