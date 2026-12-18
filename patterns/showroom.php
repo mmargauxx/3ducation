@@ -36,16 +36,16 @@
 <!-- /wp:spacer -->
 
 <!-- wp:group {"className":"proof-row","layout":{"type":"default"}} -->
-<div class="wp-block-group proof-row"><!-- wp:image {"className":"proof-photo","sizeSlug":"large"} -->
-<figure class="wp-block-image size-large proof-photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/home-showroom-2026.jpg' ) ); ?>" alt="<?php echo esc_attr__( 'De showroom van 3DUCATION met printers en materialen.', '3ducation' ); ?>"/></figure>
+<div class="wp-block-group proof-row"><!-- wp:image {"className":"proof-photo","sizeSlug":"large","linkDestination":"custom"} -->
+<figure class="wp-block-image size-large proof-photo"><a href="<?php echo esc_url( threeducation_product_cat_url( '3d-printers' ) ); ?>"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/home-showroom-2026.jpg' ) ); ?>" alt="<?php echo esc_attr__( 'De showroom van 3DUCATION met printers en materialen. Bekijk 3D-printers.', '3ducation' ); ?>"/></a><figcaption class="wp-element-caption"><?php echo esc_html__( '3D-printers', '3ducation' ); ?></figcaption></figure>
 <!-- /wp:image -->
 
-<!-- wp:image {"className":"proof-photo","sizeSlug":"large"} -->
-<figure class="wp-block-image size-large proof-photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/home-print-2026.jpg' ) ); ?>" alt="<?php echo esc_attr__( 'Twee handen houden een geprinte beer vast.', '3ducation' ); ?>"/></figure>
+<!-- wp:image {"className":"proof-photo","sizeSlug":"large","linkDestination":"custom"} -->
+<figure class="wp-block-image size-large proof-photo"><a href="/over-ons"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/home-print-2026.jpg' ) ); ?>" alt="<?php echo esc_attr__( 'Twee handen houden een geprinte beer vast. Lees meer over ons.', '3ducation' ); ?>"/></a><figcaption class="wp-element-caption"><?php echo esc_html__( 'Over ons', '3ducation' ); ?></figcaption></figure>
 <!-- /wp:image -->
 
-<!-- wp:image {"className":"proof-photo","sizeSlug":"large"} -->
-<figure class="wp-block-image size-large proof-photo"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/home-filamentwand-2026.jpg' ) ); ?>" alt="<?php echo esc_attr__( 'De filamentwand in de winkel, vol kleuren.', '3ducation' ); ?>"/></figure>
+<!-- wp:image {"className":"proof-photo","sizeSlug":"large","linkDestination":"custom"} -->
+<figure class="wp-block-image size-large proof-photo"><a href="<?php echo esc_url( threeducation_product_cat_url( 'filamenten' ) ); ?>"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/images/home-filamentwand-2026.jpg' ) ); ?>" alt="<?php echo esc_attr__( 'De filamentwand in de winkel, vol kleuren. Bekijk filamenten.', '3ducation' ); ?>"/></a><figcaption class="wp-element-caption"><?php echo esc_html__( 'Filamenten', '3ducation' ); ?></figcaption></figure>
 <!-- /wp:image --></div>
 <!-- /wp:group --></div>
 <!-- /wp:group -->
